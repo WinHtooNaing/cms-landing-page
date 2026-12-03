@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react"
 import { Menu, ShoppingCartPlus, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, NavLink } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 
@@ -24,6 +24,14 @@ import {
 
 const Navbar = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 20)
+    handleScroll()
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   const user = useAuthStore((state) => state.user)
 
@@ -81,8 +89,39 @@ const Navbar = () => {
 
   return (
     <>
+      {/* Navbar background glow */}
+      <motion.div
+        aria-hidden="true"
+        initial={false}
+        animate={{
+          top: isScrolled ? 0 : 20,
+          width: isScrolled ? "100%" : "80%",
+          borderRadius: isScrolled ? 0 : 24,
+          opacity: isScrolled ? 0.5 : 0.8,
+        }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none fixed left-1/2 z-40 h-24 -translate-x-1/2 bg-gradient-to-r from-primary/40 via-fuchsia-400/30 to-primary/40 blur-3xl"
+      />
+
       {/* Navbar */}
-      <nav className="fixed top-0 left-1/2 z-50 flex w-full -translate-x-1/2 items-center justify-between px-4 py-3 text-foreground shadow-md shadow-black/5 backdrop-blur-2xl md:px-20">
+      <motion.nav
+        initial={false}
+        animate={{
+          top: isScrolled ? 0 : 20,
+          width: isScrolled ? "100%" : "80%",
+          borderRadius: isScrolled ? 0 : 24,
+          paddingTop: isScrolled ? 12 : 14,
+          paddingBottom: isScrolled ? 12 : 14,
+          backgroundColor: isScrolled
+            ? "rgba(255,255,255,0.85)"
+            : "rgba(255,255,255,0.35)",
+          boxShadow: isScrolled
+            ? "0 10px 30px -10px rgba(0,0,0,0.15)"
+            : "0 20px 60px -20px rgba(0,0,0,0.25)",
+        }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed left-1/2 z-50 flex -translate-x-1/2 items-center justify-between border border-white/40 px-4 text-foreground backdrop-blur-2xl md:px-8 dark:border-white/10"
+      >
         {/* Desktop Logo */}
         <NavLink to="/" className="shrink-0">
           <img
@@ -197,7 +236,7 @@ const Navbar = () => {
             )}
           </button>
         </div>
-      </nav>
+      </motion.nav>
 
       {/* Mobile Overlay */}
       <div

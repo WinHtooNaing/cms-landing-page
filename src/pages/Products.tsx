@@ -241,7 +241,7 @@ const Productspage = () => {
           </div>) : ( <ProductLists products={products.data?.items ?? []} />)
               
            }
-            {products.data && (
+            {products.data &&products.data?.items.length !== 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}

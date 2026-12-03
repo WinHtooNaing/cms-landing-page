@@ -31,7 +31,7 @@ const Homepage = () => {
   )
 
   return (
-    <div className="mx-auto mt-24 w-[90%]">
+    <div className="mx-auto mt-30 w-[90%]">
       <ImageCaarousel slides={image_carousel?.items ?? []} />
       <CategoryList data={category?.items ?? []} />
       <ProductLists data={collection?.items ?? []} />
