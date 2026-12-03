@@ -38,8 +38,11 @@ const Register = () => {
       setIsLoading(true)
       const response = await register(data)
       if (response.success) {
-        toast.success("Account created successfully!")
-        navigate("/login")
+        toast.success(
+          response.data?.message ??
+            "Account created successfully! Please verify your email address."
+        )
+        navigate("/verify-email", { state: { email: data.email } })
       } else {
         throw new Error(response.message || "Registration failed")
       }
@@ -163,31 +166,7 @@ const Register = () => {
                   </Field>
                 )}
               />
-              {/* <Controller
-                name="password"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel className="text-sm font-medium">
-                      Password
-                    </FieldLabel>
-                    <div className="relative">
-                      <Lock className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
-                      <Input
-                        {...field}
-                        type="password"
-                        name="password"
-                        placeholder="Enter your Password"
-                        className={`${fieldState.invalid ? "border-red-500" : ""} h-12 rounded-xl bg-white/30 pl-10 backdrop-blur-xl focus-visible:border-primary focus-visible:ring-primary/50`}
-                      />
-                    </div>
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              /> */}
+             
               <Controller
   name="password"
   control={form.control}

@@ -12,6 +12,9 @@ import AuthProvider from "./provider/AuthProvider"
 import RouteProtect from "./components/auth/RouteProtect"
 import OrderPage from "./pages/Order"
 import Profile from "./pages/Profile"
+import ForgotPassword from "./pages/auth/forgot-password"
+import ResetPassword from "./pages/auth/reset-password"
+import VerifyEmail from "./pages/auth/verify-email"
 
 export function App() {
   const router = createBrowserRouter([
@@ -67,6 +70,18 @@ export function App() {
         {
           path: "/login",
           element: <Login />,
+        },
+        {
+          path: "/forgot-password",
+          element: <ForgotPassword />,
+        },
+        {
+          path: "/reset-password",
+          element: <ResetPassword />,
+        },
+        {
+          path: "/verify-email",
+          element: <VerifyEmail />,
         },
       ],
     },

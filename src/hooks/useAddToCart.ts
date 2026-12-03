@@ -8,6 +8,9 @@ export type Product = {
   id: string | number
 }
 
+const DEFAULT_QTY = 1
+
+
 export const useAddToCart = () => {
   const user = useAuthStore((state) => state.user)
   const queryClient = useQueryClient()
@@ -27,7 +30,7 @@ export const useAddToCart = () => {
     try {
       const response = await createAddToCart({
         productId: String(product.id),
-        quantity: 1,
+        quantity: DEFAULT_QTY,
       })
       if (!response.success) {
         throw new Error(response.message ?? "Could not add product to cart.")
