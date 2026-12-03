@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { motion } from "motion/react"
 import { Eye, EyeOff, Lock, Mail } from "lucide-react"
-import { Link, useLocation, useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -20,15 +20,9 @@ import { Spinner } from "@/components/ui/spinner"
 import { useAuthStore } from "@/store/user-store"
 const Login = () => {
   const navigate = useNavigate()
-  const location = useLocation()
   const [showPassword, setShowPassword] = useState(false)
-  const requestedDestination = (location.state as { from?: string } | null)
-    ?.from
-  const destination =
-    requestedDestination?.startsWith("/") &&
-    !requestedDestination.startsWith("//")
-      ? requestedDestination
-      : "/"
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(null)
+
   const user = useAuthStore((state) => state.user)
   const [isLoading, setIsLoading] = useState(false)
   const setUser = useAuthStore((state) => state.setUser)
@@ -42,55 +36,53 @@ const Login = () => {
   const onSubmit = async (data: z.infer<typeof loginSchema>) => {
     try {
       setIsLoading(true)
-
+      setVerificationEmail(null)
       const response = await login(data)
 
-      console.log("Login response:", response)
+      if (typeof response === "string") {
+        throw new Error(response)
+      }
 
-      // Check whether login was successful FIRST
       if (!response.success) {
-        throw new Error(response.message || "Login failed")
+        const message = response.message || "Login failed"
+        if (
+          response.statusCode === 401 &&
+          message.toLowerCase().includes("verify your email")
+        ) {
+          console.log("Email verification required:", data.email)
+          setVerificationEmail(data.email)
+        }
+        throw new Error(message)
       }
 
-      // Extract successful login data
       const { accessToken, refreshToken, user } = response.data
-
-      const { id, name, email, phone, role } = user
-
-      // Only customers can access the storefront
-      if (role !== "CUSTOMER") {
-        throw new Error("You don't have permission to access this page.")
+      if (user.role !== "CUSTOMER") {
+        throw new Error("Something went wrong")
       }
 
-      // Store authentication tokens
       localStorage.setItem("accessToken", accessToken)
       localStorage.setItem("refreshToken", refreshToken)
 
-      // Update Zustand store
       setUser({
-        id,
-        name,
-        email,
-        phone,
-        role,
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
       })
-
       toast.success("Logged in successfully!")
-
-      navigate(destination, { replace: true })
+      navigate("/", { replace: true })
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "An error occurred during login"
-      )
+      toast.error((err as Error).message || "An error occurred during Login")
     } finally {
       setIsLoading(false)
     }
   }
   useEffect(() => {
     if (user) {
-      navigate(destination, { replace: true })
+      navigate("/", { replace: true })
     }
-  }, [user, navigate, destination])
+  }, [user, navigate])
 
   return (
     <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-28">
@@ -241,6 +233,19 @@ const Login = () => {
               </motion.div>
             </FieldGroup>
           </form>
+
+          {verificationEmail && (
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+              Need a new verification link?{" "}
+              <Link
+                to="/verify-email"
+                state={{ email: verificationEmail }}
+                className="font-semibold text-primary transition-colors hover:text-primary/70"
+              >
+                Resend verification email
+              </Link>
+            </p>
+          )}
 
           {/* Footer */}
           <div className="mt-7 text-center text-sm text-muted-foreground">
