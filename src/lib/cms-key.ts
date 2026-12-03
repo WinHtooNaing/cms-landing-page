@@ -10,9 +10,9 @@ export const CONTACT_SECTION_KEYS = {
   GET_IN_TOUCH: "get-in-touch",
 } as const
 export const HOME_SECTION_KEYS = {
-  IMAGE_CAROUSEL: "image-carousel",
+  IMAGE_CAROUSEL: "carousel",
   CATEGORY: "category",
-  COLLECTION: "collection",
+  COLLECTION: "new-collection",
 }
 export const FOOTER_SECTION_KEYS = {
   DESCRIPTION: "description",
