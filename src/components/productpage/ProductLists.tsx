@@ -49,7 +49,7 @@ const ProductLists = ({ products }: ProductListsProps) => {
       const response = await createAddToCart(payload)
       if (response.success) {
         toast.success("product added to cart", { position: "bottom-right" })
-        await queryClient.invalidateQueries({ queryKey: ["addToCart"] })
+       await queryClient.invalidateQueries({ queryKey: ["addToCart"] })
       } else {
         throw new Error()
       }
@@ -219,59 +219,7 @@ const ProductLists = ({ products }: ProductListsProps) => {
         </motion.div>
       )}
 
-      {/* Pagination */}
-      {/* {currentProducts.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.3 }}
-          className="mt-8 flex justify-center"
-        >
-          <Pagination>
-            <PaginationContent className="gap-2 rounded-xl border border-white/50 bg-white/30 p-2 shadow-lg backdrop-blur-xl">
-              <PaginationItem>
-                <PaginationPrevious
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    setCurrent((prev) => Math.max(1, prev - 1))
-                    scrollToHeader()
-                  }}
-                  className={cn(
-                    "cursor-pointer rounded-lg transition-colors hover:bg-primary/10",
-                    current === 1 && "pointer-events-none opacity-40"
-                  )}
-                />
-              </PaginationItem>
-
-              <PaginationItem>
-                <PaginationLink
-                  href="#"
-                  isActive
-                  className="cursor-default rounded-lg border border-primary/20 bg-primary/10 font-bold text-primary"
-                >
-                  {current}
-                </PaginationLink>
-              </PaginationItem>
-
-              <PaginationItem>
-                <PaginationNext
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    setCurrent((prev) => Math.min(totalPages, prev + 1))
-                    scrollToHeader()
-                  }}
-                  className={cn(
-                    "cursor-pointer rounded-lg transition-colors hover:bg-primary/10",
-                    current === totalPages && "pointer-events-none opacity-40"
-                  )}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </motion.div>
-      )} */}
+     
     </div>
   )
 }
