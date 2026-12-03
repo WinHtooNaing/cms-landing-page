@@ -370,7 +370,7 @@ const OrderPage = () => {
                     </div>
 
                     {/* Order Footer */}
-                    <div className="flex items-center justify-between border-t bg-muted/20 p-4">
+                    {/* <div className="flex items-center justify-between border-t bg-muted/20 p-4">
                       <span className="text-xs text-muted-foreground">
                         {order.items.length}{" "}
                         {order.items.length === 1 ? "item" : "items"}
@@ -387,7 +387,7 @@ const OrderPage = () => {
                         Order Details
                         <ChevronRight className="size-4" />
                       </Link>
-                    </div>
+                    </div> */}
                   </motion.article>
                 ))
               )}
