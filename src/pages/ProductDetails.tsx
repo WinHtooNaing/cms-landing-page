@@ -13,7 +13,7 @@ import {
 import { cn } from "../lib/utils"
 import RelatedProduct from "@/components/RelatedProduct"
 import { motion } from "motion/react"
-import { getProductDetail } from "@/api/products"
+import { getProductDetail, getProductsByCategory } from "@/api/products"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import ProductDetailsSkeleton from "@/components/skeleton/ProductDetailsSkeleton"
 import {
@@ -67,6 +67,16 @@ const ProductDetails = () => {
     queryFn: getDetail,
     enabled: !!id,
   })
+// Fetch Product by Category 
+ const getCategory = async()=>{
+    const response = await getProductsByCategory(data?.category.id || "")
+    return response.data
+  }
+  const {data:relatedProducts} = useQuery({
+    queryKey: ["relatedProducts", data?.category.id],
+    queryFn: getCategory,
+    enabled: !!data?.category.id,
+  })
 
   // Error State
   if (isError) {
@@ -118,20 +128,20 @@ const ProductDetails = () => {
         : "available"
 
   return (
-    <div className="container relative mx-auto px-4 pt-25 pb-12">
+    <div className="container relative mx-auto px-4 pt-30 pb-12">
       {/* Background Decoration */}
       <div className="pointer-events-none absolute top-20 left-10 -z-10 h-80 w-80 rounded-full bg-blue-500/10 blur-[120px]" />
 
       <div className="pointer-events-none absolute top-60 right-10 -z-10 h-80 w-80 rounded-full bg-cyan-500/10 blur-[120px]" />
 
       {/* Back Button */}
-      <Link
+      {/* <Link
         to="/products"
         className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to Products
-      </Link>
+      </Link> */}
 
       {/* Main Product Card */}
       <motion.div
@@ -408,7 +418,7 @@ const ProductDetails = () => {
 
       {/* ================= RELATED PRODUCTS ================= */}
       <div className="mt-16">
-        <RelatedProduct />
+        <RelatedProduct relatedProducts={relatedProducts?.items || []} />
       </div>
     </div>
   )

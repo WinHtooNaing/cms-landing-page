@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
-import { Menu, ShoppingCartPlus, X } from "lucide-react"
+import { LogIn, Menu, ShoppingCartPlus, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Link, NavLink } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
@@ -212,12 +212,22 @@ const Navbar = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Link
-                to="/login"
-                className="rounded-full border border-primary/20 bg-primary/10 p-3 transition-all hover:bg-primary/20"
-              >
-                Login
-              </Link>
+              
+<Link
+  to="/login"
+  className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-primary/20 bg-gradient-to-r from-primary to-primary/50 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30 active:scale-95"
+>
+  {/* Hover shine effect */}
+  <span className="absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[120%]" />
+
+  <LogIn
+    size={18}
+    className="relative transition-transform duration-300 group-hover:translate-x-1"
+  />
+
+  <span className="relative">Login</span>
+</Link>
+
             )}
           </div>
 
