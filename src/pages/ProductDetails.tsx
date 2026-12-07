@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Tag,
-  ArrowLeft,
 } from "lucide-react"
 import { cn } from "../lib/utils"
 import RelatedProduct from "@/components/RelatedProduct"
