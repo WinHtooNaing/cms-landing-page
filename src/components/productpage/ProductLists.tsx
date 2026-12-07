@@ -10,7 +10,6 @@ import { useQueryClient } from "@tanstack/react-query"
 import { createAddToCart, type createAddToCartProps } from "@/api/addToCart"
 import { useAuthStore } from "@/store/user-store"
 import { useState } from "react"
-import { Spinner } from "../ui/spinner"
 type ProductListsProps = {
   products: newCollectionProps[]
 }
