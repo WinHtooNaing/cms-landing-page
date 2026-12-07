@@ -20,7 +20,10 @@ export type stockProps = {
 }
 export type newCollectionProps = {
   id: string
-  categoryId: string
+  category : {
+    id : string
+    name : string
+  }
   name: string
   description: string
   price: number
@@ -64,4 +67,12 @@ export const getAllProducts = async (
     `/products?${params.toString()}`
   )
   return response.data
+}
+
+export const getProductsByCategory = async(categoryId: string)=>{
+  const response = await axiosInstance.get<productProps>(
+    `/products?page=1&limit=4&sortBy=createdAt&sortOrder=desc&categoryId=${categoryId}`
+  )
+  return response.data
+
 }

@@ -297,7 +297,7 @@ const AddToCart = () => {
   if (isPending) return <p>loading</p>
 
   return (
-    <section className="relative mt-24 min-h-screen overflow-hidden px-4 pb-20 md:px-8">
+    <section className="relative mt-30 min-h-screen overflow-hidden px-4 pb-20 md:px-8">
       {/* Background glow */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-20 left-10 h-80 w-80 rounded-full bg-blue-400/20 blur-[120px]" />
