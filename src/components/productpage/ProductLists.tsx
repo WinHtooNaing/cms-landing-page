@@ -60,7 +60,6 @@ const ProductLists = ({ products }: ProductListsProps) => {
       setLoading(false)
     }
   }
-
   return (
     <div className="mt-10 scroll-mt-24">
       {products && products.length === 0 ? (
@@ -197,7 +196,7 @@ const ProductLists = ({ products }: ProductListsProps) => {
                                 disabled={product.stock.availableQuantity <= 0 || loading}
                               >
                                 
-                                {loading ? <Spinner className="mr-2 h-4 w-4" /> : <ShoppingCartPlus className="h-5 w-5" />}
+                               <ShoppingCartPlus className="h-5 w-5" />
                               </button>
                             }
                           />
