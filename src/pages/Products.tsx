@@ -27,6 +27,10 @@ import {
 } from "@/components/ui/pagination"
 import { cn } from "cn"
 import { useSearchParams } from "react-router-dom"
+import {
+  Search,
+  X,
+} from "lucide-react"
 const sidebarVariants = {
   hidden: { opacity: 0, x: -30 },
   visible: {
@@ -55,10 +59,12 @@ const Productspage = () => {
   const page =
     Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
   const requestedLimit = Number(searchParams.get("limit"))
-  const limit = [6, 12, 18, 24].includes(requestedLimit) ? requestedLimit : 6
+  const limit = [12, 18, 24].includes(requestedLimit) ? requestedLimit : 12
   const sortOrder = searchParams.get("sortOrder") === "asc" ? "asc" : "desc"
   const requestedCategoryId = searchParams.get("categoryId")
   const categoryId = requestedCategoryId ? requestedCategoryId : undefined
+  const search = searchParams.get("search")?.trim() ?? ""
+  const hasDiscount = searchParams.get("hasDiscount") === "true"
 
   const updateSearchParams = (updates: Record<string, string | null>) => {
     setSearchParams((currentParams) => {
@@ -75,9 +81,25 @@ const Productspage = () => {
   }
 
   const products = useQuery({
-    queryKey: ["products", page, limit, sortOrder, categoryId],
+    queryKey: [
+      "products",
+      page,
+      limit,
+      sortOrder,
+      categoryId,
+      search,
+      hasDiscount,
+    ],
     queryFn: async () => {
-      const response = await getAllProducts(page, limit, sortOrder, categoryId)
+      const response = await getAllProducts(
+        page,
+        limit,
+        sortOrder,
+        categoryId,
+        search || undefined,
+        undefined,
+        hasDiscount,
+      )
       return response.data
     },
   })
@@ -89,7 +111,6 @@ const Productspage = () => {
       return response.data
     },
   })
-
   if (products.isPending && categories.isPending) {
     return (
       <>
@@ -111,7 +132,7 @@ const Productspage = () => {
     )
   }
   return (
-    <section className="relative mt-20 flex min-h-screen gap-6 px-[5%] py-10 max-md:flex-col">
+    <section className="relative mt-30 flex min-h-screen gap-6 px-[5%] py-10 max-md:flex-col">
       {/* Background Glow */}
       <div className="pointer-events-none fixed top-40 left-0 -z-10 h-72 w-72 rounded-full bg-primary/10 blur-[100px]" />
       <div className="pointer-events-none fixed top-1/2 right-0 -z-10 h-72 w-72 rounded-full bg-violet-300/20 blur-[100px]" />
@@ -169,7 +190,7 @@ const Productspage = () => {
 
         {/* Sort By */}
         <motion.div variants={itemVariants}>
-          <h1 className="mb-5 text-base font-bold text-foreground">Sort By</h1>
+          <h1 className="mb-5 text-base font-bold text-foreground">Sort by</h1>
 
           <div className="flex flex-col gap-4 sm:flex-row md:flex-col">
             <motion.div
@@ -187,7 +208,7 @@ const Productspage = () => {
                 htmlFor="sort-oldest"
                 className="cursor-pointer text-sm text-foreground/80"
               >
-                Oldest
+              Oldest
               </Label>
             </motion.div>
 
@@ -211,6 +232,30 @@ const Productspage = () => {
             </motion.div>
           </div>
         </motion.div>
+
+        <div className="mt-6">
+          <h2 className="mb-5 text-base font-bold text-foreground">
+            Discount
+          </h2>
+          <div className="flex items-center gap-3">
+            <Checkbox
+              id="discount-filter"
+              checked={hasDiscount}
+              onCheckedChange={(checked) =>
+                updateSearchParams({
+                  hasDiscount: checked === true ? "true" : null,
+                  page: "1",
+                })
+              }
+            />
+            <Label
+              htmlFor="discount-filter"
+              className="cursor-pointer text-sm text-foreground/80"
+            >
+              Discounted only
+            </Label>
+          </div>
+        </div>
       </motion.aside>
 
       {/* Product Lists */}
@@ -220,6 +265,47 @@ const Productspage = () => {
         transition={{ duration: 0.6, delay: 0.2 }}
         className="min-w-0 flex-1"
       >
+        <div className="mb-6 flex justify-end">
+          <form
+            key={search}
+            className="relative w-full sm:max-w-sm"
+            onSubmit={(event) => {
+              event.preventDefault()
+              const formData = new FormData(event.currentTarget)
+              updateSearchParams({
+                search: String(formData.get("search") ?? "").trim() || null,
+                page: "1",
+              })
+            }}
+          >
+            <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              name="search"
+              type="text"
+              defaultValue={search}
+              placeholder="Search products"
+              aria-label="Search products"
+              className="h-12 w-full rounded-xl border border-white/60 bg-white/50 pr-12 pl-12 text-sm text-foreground shadow-sm backdrop-blur-xl outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={(event) => {
+                  const input = event.currentTarget.form?.elements.namedItem(
+                    "search"
+                  )
+                  if (input instanceof HTMLInputElement) input.value = ""
+                  updateSearchParams({ search: null, page: "1" })
+                }}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </form>
+        </div>
+
         {products.isError ? (
           <div role="alert" className="mt-10 text-center text-destructive">
             Products could not be loaded. Please try again.
@@ -233,15 +319,20 @@ const Productspage = () => {
           </div>
         ) : (
           <>
-           {
-            products.isPending ? (<div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, index) => (
-              <ProductSkeleton key={index} />
-            ))}
-          </div>) : ( <ProductLists products={products.data?.items ?? []} />)
-              
-           }
-            {products.data &&products.data?.items.length !== 0 && (
+            {products.isPending ? (
+              <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <ProductSkeleton key={index} />
+                ))}
+              </div>
+            ) : (products.data?.items.length ?? 0) > 0 ? (
+              <ProductLists products={products.data?.items ?? []} />
+            ) : (
+              <div className="mt-10 text-center text-muted-foreground">
+                No products found
+              </div>
+            )}
+            {products.data && (products.data.items.length !== 0) && (
               <motion.div
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}

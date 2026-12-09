@@ -9,12 +9,14 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import {
   ArrowRight,
   CalendarDays,
+  ChevronRight,
   CircleAlert,
   PackageCheck,
   RefreshCw,
   ShoppingBag,
   ShoppingCart,
 } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
 
 // Types
 type OrderStatus =
@@ -163,12 +165,35 @@ const OrderPage = () => {
 
         {/* Loading */}
         {isPending ? (
-          <div className="space-y-4" aria-label="Loading orders">
-            {[1, 2, 3].map((item) => (
+          <div className="space-y-5" aria-label="Loading orders">
+            <div className="mb-5 flex flex-wrap gap-3 border-b pb-3">
+              {Array.from({ length: 7 }, (_, index) => (
+                <Skeleton key={index} className="h-9 w-24 rounded-lg" />
+              ))}
+            </div>
+            {Array.from({ length: 3 }, (_, item) => (
               <div
                 key={item}
-                className="h-44 animate-pulse rounded-xl border bg-card/50"
-              />
+                className="space-y-5 rounded-xl border bg-card p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <Skeleton className="h-6 w-40" />
+                  <Skeleton className="h-7 w-28 rounded-full" />
+                </div>
+                <Skeleton className="h-px w-full" />
+                <div className="flex items-center gap-4">
+                  <Skeleton className="size-16 rounded-lg" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-5 w-2/3" />
+                    <Skeleton className="h-4 w-1/3" />
+                  </div>
+                  <Skeleton className="h-5 w-24" />
+                </div>
+                <div className="flex justify-between">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-6 w-28" />
+                </div>
+              </div>
             ))}
           </div>
         ) : isError ? (
@@ -331,13 +356,13 @@ const OrderPage = () => {
                     </div>
 
                     {/* Products */}
-                    <div className="divide-y px-4 sm:px-5">
+                    {/* <div className="divide-y px-4 sm:px-5">
                       {order.items.map((item) => (
                         <div
                           key={item.id}
                           className="flex flex-wrap items-center gap-4 py-4"
                         >
-                          {/* Product Image Placeholder */}
+                         
                           <Link
                             to={`/products/${item.productId}`}
                             className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted"
@@ -345,7 +370,7 @@ const OrderPage = () => {
                             <PackageCheck className="size-7 text-muted-foreground" />
                           </Link>
 
-                          {/* Product Details */}
+                        
                           <div className="min-w-0 flex-1">
                             <Link
                               to={`/products/${item.productId}`}
@@ -360,16 +385,16 @@ const OrderPage = () => {
                             </p>
                           </div>
 
-                          {/* Item Subtotal */}
+                         
                           <p className="shrink-0 text-sm font-semibold">
                             {formatAmount(item.subtotal)}
                           </p>
                         </div>
                       ))}
-                    </div>
+                    </div> */}
 
                     {/* Order Footer */}
-                    {/* <div className="flex items-center justify-between border-t bg-muted/20 p-4">
+                    <div className="flex items-center justify-between border-t bg-muted/20 p-4">
                       <span className="text-xs text-muted-foreground">
                         {order.items.length}{" "}
                         {order.items.length === 1 ? "item" : "items"}
@@ -386,7 +411,7 @@ const OrderPage = () => {
                         Order Details
                         <ChevronRight className="size-4" />
                       </Link>
-                    </div> */}
+                    </div>
                   </motion.article>
                 ))
               )}

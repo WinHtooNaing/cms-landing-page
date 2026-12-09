@@ -26,7 +26,6 @@ import { CMS_DOCUMENT_KEYS } from "@/lib/cms-key"
 const Navbar = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
-
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
     handleScroll()

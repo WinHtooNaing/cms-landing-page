@@ -14,6 +14,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { useAuthStore } from "@/store/user-store"
 import { profileSchema, type ProfileFormValues } from "@/types/profileSchema"
@@ -73,9 +74,27 @@ const Profile = () => {
 
   if (profileQuery.isPending) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center">
-        <Spinner className="size-6" />
-        <span className="sr-only">Loading profile</span>
+      <main className="relative mt-20 min-h-[70vh] px-4 py-10 sm:px-6" aria-label="Loading profile">
+        <div className="mx-auto max-w-3xl">
+          <header className="mb-8 space-y-3">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-9 w-56" />
+            <Skeleton className="h-5 w-full max-w-xl" />
+          </header>
+          <div className="space-y-6 rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
+            <Skeleton className="h-7 w-48" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <Skeleton className="h-10 w-36 rounded-lg" />
+          </div>
+        </div>
       </main>
     )
   }

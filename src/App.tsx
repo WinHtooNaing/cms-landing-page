@@ -11,6 +11,7 @@ import Login from "./pages/auth/Login"
 import AuthProvider from "./provider/AuthProvider"
 import RouteProtect from "./components/auth/RouteProtect"
 import OrderPage from "./pages/Order"
+import OrderDetailsPage from "./pages/OrderDetails"
 import Profile from "./pages/Profile"
 import ForgotPassword from "./pages/auth/forgot-password"
 import ResetPassword from "./pages/auth/reset-password"
@@ -56,6 +57,10 @@ export function App() {
             {
               path: "order",
               element: <OrderPage />,
+            },
+            {
+              path: "order/:id",
+              element: <OrderDetailsPage />,
             },
             {
               path: "/profile",

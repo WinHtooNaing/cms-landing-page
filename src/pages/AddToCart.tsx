@@ -54,6 +54,7 @@ import { useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import axios from "axios"
+import { Skeleton } from "@/components/ui/skeleton"
 
 const KpayLogo = "/payments/kpay.png";
 const WavepayLogo = "/payments/WavePay.png";
@@ -294,7 +295,43 @@ const AddToCart = () => {
     void form.handleSubmit()
   }
 
-  if (isPending) return <p>loading</p>
+  if (isPending) {
+    return (
+      <main
+        className="relative mt-30 min-h-screen px-4 pb-20 md:px-8"
+        aria-label="Loading cart"
+      >
+        <div className="mx-auto max-w-7xl">
+          <Skeleton className="mb-8 h-10 w-56" />
+          <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+            <div className="space-y-4">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div
+                  key={index}
+                  className="flex gap-4 rounded-2xl border bg-card p-4"
+                >
+                  <Skeleton className="size-28 shrink-0 rounded-xl" />
+                  <div className="flex flex-1 flex-col justify-between py-1">
+                    <Skeleton className="h-6 w-2/3" />
+                    <Skeleton className="h-4 w-1/3" />
+                    <Skeleton className="h-9 w-32" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="h-fit space-y-5 rounded-2xl border bg-card p-6">
+              <Skeleton className="h-7 w-1/2" />
+              <Skeleton className="h-5 w-full" />
+              <Skeleton className="h-5 w-full" />
+              <Skeleton className="h-px w-full" />
+              <Skeleton className="h-7 w-full" />
+              <Skeleton className="h-11 w-full rounded-lg" />
+            </div>
+          </div>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <section className="relative mt-30 min-h-screen overflow-hidden px-4 pb-20 md:px-8">

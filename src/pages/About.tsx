@@ -19,6 +19,7 @@ import Typewriter from "@/components/TypeWriter"
 import { getAboutSection } from "@/api/cms.about"
 import { useQuery } from "@tanstack/react-query"
 import { ABOUT_SECTION_KEYS } from "@/lib/cms-key"
+import { Skeleton } from "@/components/ui/skeleton"
 const sectionVariants = {
   hidden: { opacity: 0, y: 40 },
   visible: {
@@ -55,9 +56,33 @@ const Aboutpage = () => {
   })
   if (isPending) {
     return (
-      <section className="flex h-screen w-full items-center justify-center">
-        <span className="items-center text-center">Loading...</span>
-      </section>
+      <main className="relative min-h-screen overflow-hidden px-6 pt-32 pb-20 sm:px-10">
+        <div className="mx-auto max-w-7xl space-y-16">
+          <section className="space-y-6 pl-4 sm:pl-16">
+            <Skeleton className="h-8 w-36 rounded-full" />
+            <Skeleton className="h-12 w-full max-w-3xl" />
+            <Skeleton className="h-5 w-full max-w-2xl" />
+            <Skeleton className="h-5 w-3/4 max-w-xl" />
+          </section>
+          <section className="grid gap-8 md:grid-cols-2">
+            <Skeleton className="h-72 rounded-2xl" />
+            <div className="space-y-4 py-4">
+              <Skeleton className="h-8 w-2/3" />
+              <Skeleton className="h-5 w-full" />
+              <Skeleton className="h-5 w-full" />
+              <Skeleton className="h-5 w-4/5" />
+            </div>
+          </section>
+          <section>
+            <Skeleton className="mx-auto mb-8 h-8 w-56" />
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }, (_, index) => (
+                <Skeleton key={index} className="h-48 rounded-2xl" />
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
     )
   }
 

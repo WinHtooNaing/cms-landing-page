@@ -13,6 +13,7 @@ import {
 import { motion } from "motion/react"
 import { useQuery } from "@tanstack/react-query"
 import { getContactSection } from "@/api/cms.contact"
+import { Skeleton } from "@/components/ui/skeleton"
 
 const Contactpage = () => {
   const { data, isPending } = useQuery({
@@ -25,9 +26,20 @@ const Contactpage = () => {
 
   if (isPending) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <span>loading...</span>
-      </div>
+      <main className="min-h-screen px-4 pt-28 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-7xl">
+          <section className="mb-12 flex flex-col items-center gap-4">
+            <Skeleton className="h-10 w-56 rounded-full" />
+            <Skeleton className="h-12 w-72 max-w-full" />
+            <Skeleton className="h-5 w-full max-w-2xl" />
+            <Skeleton className="h-5 w-3/4 max-w-xl" />
+          </section>
+          <div className="grid gap-8 lg:grid-cols-5">
+            <Skeleton className="h-[34rem] rounded-2xl lg:col-span-2" />
+            <Skeleton className="h-[34rem] rounded-2xl lg:col-span-3" />
+          </div>
+        </div>
+      </main>
     )
   }
   const contactDetails = [

@@ -136,9 +136,8 @@ const ProductLists = ({ products }: ProductListsProps) => {
                       {/* Price */}
                       <div className="flex items-center gap-2 py-2">
                         <p className="text-sm text-muted-foreground line-through">
-                          {product.originalPrice == 0 || null
-                            ? ""
-                            : product.originalPrice}
+                         {product.originalPrice !== 0 && product.originalPrice !== null
+                            && `${product.originalPrice} ks`}
                         </p>
                         <p className="font-bold text-primary">
                           {product.price} ks

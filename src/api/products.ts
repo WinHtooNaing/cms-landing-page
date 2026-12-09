@@ -34,6 +34,8 @@ export type newCollectionProps = {
   isActive: boolean
 }
 
+
+
 export const newCollection = async () => {
   const response = await axiosInstance.get<productProps>(
     "/products?page=1&limit=8&sortOrder=desc"
@@ -51,7 +53,12 @@ export const getAllProducts = async (
   page: number,
   limit: number,
   sortOrder: "asc" | "desc",
-  categoryId?: string
+  categoryId?: string,
+  search?: string,
+   brandId?: string,
+  hasDiscount?: boolean,
+  minPrice?: number,
+  maxPrice?: number,
 ) => {
   const params = new URLSearchParams({
     page: String(page),
@@ -61,6 +68,21 @@ export const getAllProducts = async (
 
   if (categoryId !== undefined) {
     params.set("categoryId", String(categoryId))
+  }
+  if (search) {
+    params.set("search", search)
+  }
+  if (brandId) {
+    params.set("brandId", brandId)
+  }
+  if (hasDiscount) {
+    params.set("hasDiscount", "true")
+  }
+  if (minPrice !== undefined) {
+    params.set("minPrice", String(minPrice))
+  }
+  if (maxPrice !== undefined) {
+    params.set("maxPrice", String(maxPrice))
   }
 
   const response = await axiosInstance.get<productProps>(
