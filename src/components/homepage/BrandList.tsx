@@ -114,12 +114,12 @@ const BrandList = () => {
             Discover products from your favorite brands
           </p>
         </div>
-        <Link
+        {/* <Link
           to="/products"
           className="rounded-full border border-border/70 bg-card/70 px-5 py-2 text-sm font-medium text-primary shadow-sm backdrop-blur-xl transition-all hover:bg-primary/10 hover:shadow-md"
         >
           See All
-        </Link>
+        </Link> */}
       </motion.div>
 
       {brands.isPending ? (
@@ -149,30 +149,19 @@ const BrandList = () => {
               whileHover={{ y: -8, scale: 1.02 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
             >
-              <Link
-                to={`/products?brandId=${encodeURIComponent(brand.id)}`}
-                aria-label={`Shop by Brand: ${brand.name}`}
-                className="block h-full"
-              >
+              
                 <Card className="group relative h-full overflow-hidden rounded-2xl border border-white/50 bg-white/30 py-0 shadow-lg shadow-black/5 backdrop-blur-xl transition-shadow duration-300 hover:border-white/80 hover:shadow-xl hover:shadow-primary/10">
                   <CardContent className="relative overflow-hidden p-3 pb-0">
                     <BrandLogo brand={brand} />
                   </CardContent>
                   <CardFooter className="flex items-center justify-between px-5 py-4">
                     <CardTitle className="line-clamp-1 text-base font-semibold text-foreground transition-colors duration-300 group-hover:text-primary">
-                      <Typewriter text={brand.name} speed={150} />
+                      {brand.name}
                     </CardTitle>
-                    <motion.span
-                      className="text-xl text-primary"
-                      initial={{ x: 0 }}
-                      whileHover={{ x: 5 }}
-                      aria-hidden="true"
-                    >
-                      &rarr;
-                    </motion.span>
+                    
                   </CardFooter>
                 </Card>
-              </Link>
+              
             </motion.div>
           ))}
         </motion.div>

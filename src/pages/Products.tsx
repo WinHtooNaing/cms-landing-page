@@ -268,7 +268,7 @@ const Productspage = () => {
         <div className="mb-6 flex justify-end">
           <form
             key={search}
-            className="relative w-full sm:max-w-sm"
+            className="flex w-full items-center gap-2 rounded-2xl border border-primary/15 bg-card/80 p-2 shadow-lg shadow-primary/5 backdrop-blur-xl transition-shadow focus-within:border-primary/40 focus-within:shadow-primary/10 sm:max-w-md"
             onSubmit={(event) => {
               event.preventDefault()
               const formData = new FormData(event.currentTarget)
@@ -278,14 +278,17 @@ const Productspage = () => {
               })
             }}
           >
-            <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              className="ml-2 size-5 shrink-0 text-primary"
+              aria-hidden="true"
+            />
             <input
               name="search"
-              type="text"
+              type="search"
               defaultValue={search}
-              placeholder="Search products"
+              placeholder="Search products..."
               aria-label="Search products"
-              className="h-12 w-full rounded-xl border border-white/60 bg-white/50 pr-12 pl-12 text-sm text-foreground shadow-sm backdrop-blur-xl outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+              className="h-11 min-w-0 flex-1 bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
             {search && (
               <button
@@ -298,11 +301,18 @@ const Productspage = () => {
                   updateSearchParams({ search: null, page: "1" })
                 }}
                 aria-label="Clear search"
-                className="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             )}
+            <button
+              type="submit"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <Search className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Search</span>
+            </button>
           </form>
         </div>
 
