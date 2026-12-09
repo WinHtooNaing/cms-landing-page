@@ -31,6 +31,7 @@ import {
   Search,
   X,
 } from "lucide-react"
+import { useState } from "react"
 const sidebarVariants = {
   hidden: { opacity: 0, x: -30 },
   visible: {
@@ -54,6 +55,7 @@ const itemVariants = {
 }
 
 const Productspage = () => {
+  const [showAllCategories, setShowAllCategories] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedPage = Number(searchParams.get("page"))
   const page =
@@ -111,6 +113,14 @@ const Productspage = () => {
       return response.data
     },
   })
+  const categoryItems = categories.data ?? []
+  const visibleCategories = showAllCategories
+    ? categoryItems
+    : categoryItems.filter(
+        (category, index) =>
+          index < 5 || String(category.id) === categoryId
+      )
+
   if (products.isPending && categories.isPending) {
     return (
       <>
@@ -155,35 +165,44 @@ const Productspage = () => {
           variants={sidebarVariants}
           className="grid grid-cols-2 gap-y-4 sm:grid-cols-3 md:grid-cols-1"
         >
-          {categories.data &&
-            categories.data.map((categoryName) => (
-              <motion.div
-                key={categoryName.id}
-                variants={itemVariants}
-                whileHover={{ x: 4 }}
-                className="flex items-center gap-3"
-              >
-                <Checkbox
-                  id={categoryName.id.toString()}
-                  checked={categoryId == categoryName.id.toString()}
-                  onCheckedChange={(checked) => {
-                    updateSearchParams({
-                      categoryId: checked ? String(categoryName.id) : null,
-                      page: "1",
-                    })
-                  }}
-                  className="border-primary/40 data-[state=checked]:bg-primary"
-                />
+          {visibleCategories.map((categoryName) => (
+            <motion.div
+              key={categoryName.id}
+              variants={itemVariants}
+              whileHover={{ x: 4 }}
+              className="flex items-center gap-3"
+            >
+              <Checkbox
+                id={categoryName.id.toString()}
+                checked={categoryId == categoryName.id.toString()}
+                onCheckedChange={(checked) => {
+                  updateSearchParams({
+                    categoryId: checked ? String(categoryName.id) : null,
+                    page: "1",
+                  })
+                }}
+                className="border-primary/40 data-[state=checked]:bg-primary"
+              />
 
-                <Label
-                  htmlFor={categoryName.id.toString()}
-                  className="cursor-pointer text-sm text-foreground/80 transition-colors hover:text-primary"
-                >
-                  {categoryName.name}
-                </Label>
-              </motion.div>
-            ))}
+              <Label
+                htmlFor={categoryName.id.toString()}
+                className="cursor-pointer text-sm text-foreground/80 transition-colors hover:text-primary"
+              >
+                {categoryName.name}
+              </Label>
+            </motion.div>
+          ))}
         </motion.div>
+        {categoryItems.length > 5 && (
+          <button
+            type="button"
+            onClick={() => setShowAllCategories((showAll) => !showAll)}
+            className="mt-4 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+            aria-expanded={showAllCategories}
+          >
+            {showAllCategories ? "See less" : "See more"}
+          </button>
+        )}
 
         {/* Divider */}
         <div className="my-6 h-px bg-linear-to-r from-transparent via-primary/20 to-transparent" />

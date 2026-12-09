@@ -62,7 +62,7 @@ const ProductDetails = () => {
   }
 
   const { isError, isLoading, data , isFetching } = useQuery({
-    queryKey: ["product", Number(id)],
+    queryKey: ["product", id],
     queryFn: getDetail,
     enabled: !!id,
   })
@@ -417,7 +417,12 @@ const ProductDetails = () => {
 
       {/* ================= RELATED PRODUCTS ================= */}
       <div className="mt-16">
-        <RelatedProduct relatedProducts={relatedProducts?.items || []} />
+        <RelatedProduct
+          relatedProducts={
+            relatedProducts?.items.filter((product) => product.id !== data.id) ||
+            []
+          }
+        />
       </div>
     </div>
   )

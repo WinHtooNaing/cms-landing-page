@@ -84,7 +84,7 @@ const Register = () => {
             </h1>
 
             <p className="mt-2 text-sm text-muted-foreground">
-              Join Tech Haven and discover your next favorite tech.
+              Join and discover your next favorite tech.
             </p>
           </div>
 
