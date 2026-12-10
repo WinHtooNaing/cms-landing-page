@@ -21,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { CMS_DOCUMENT_KEYS } from "@/lib/cms-key"
+import { CMS_DOCUMENT_KEYS, SITE_SETTING_SECTION_KEYS } from "@/lib/cms-key"
 
 const Navbar = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
@@ -43,7 +43,7 @@ const Navbar = () => {
   })
 
   const headerSection = siteSettings?.data.sections.find(
-    (section) => section.key === "header"
+    (section) => section.key === SITE_SETTING_SECTION_KEYS.HEADER
   )
 
   const logoUrl = headerSection?.imageUrl || logo
@@ -175,11 +175,16 @@ const Navbar = () => {
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
+                    <button
+      type="button"
+      className="rounded-full outline-none"
+    >
                     <Avatar>
                       <AvatarFallback>
                         {user.name.slice(0, 1).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
+                    </button>
                   }
                 >
                   Open

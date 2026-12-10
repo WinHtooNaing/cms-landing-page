@@ -21,6 +21,7 @@ import { getFooterSection, type FooterItem } from "@/api/cms.footer"
 
 import { getContactSection } from "@/api/cms.contact"
 import { getLogoSection } from "@/api/cms.logo"
+import { FOOTER_SECTION_KEYS, SITE_SETTING_SECTION_KEYS } from "@/lib/cms-key"
 
 // Social media icon mapping
 const socialIcons: Record<string, React.ElementType> = {
@@ -82,7 +83,7 @@ const Footer = () => {
     })
   
     const headerSection = siteSettings?.data.sections.find(
-      (section) => section.key === "header"
+      (section) => section.key === SITE_SETTING_SECTION_KEYS.HEADER
     )
   
     const logoUrl = headerSection?.imageUrl || logo
@@ -110,13 +111,13 @@ const Footer = () => {
   // Find footer sections
   const sections = footer?.sections ?? []
 
-  const description = sections.find((section) => section.key === "description")
+  const description = sections.find((section) => section.key === FOOTER_SECTION_KEYS.DESCRIPTION)
 
   const supportLinks = sections.find(
-    (section) => section.key === "support-links"
+    (section) => section.key === FOOTER_SECTION_KEYS.SUPPORT_LINKS
   )
 
-  const socialMedia = sections.find((section) => section.key === "social-media")
+  const socialMedia = sections.find((section) => section.key === FOOTER_SECTION_KEYS.SOCIAL_MEDIA)
 
   // Quick Links
   const quickLinks = [

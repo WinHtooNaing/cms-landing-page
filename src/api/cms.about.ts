@@ -1,3 +1,4 @@
+import { CMS_DOCUMENT_KEYS } from "@/lib/cms-key"
 import { axiosInstance } from "./axiosInstance"
 export interface AboutPageResponse {
   data: {
@@ -18,7 +19,7 @@ export interface AboutSection {
 
 export const getAboutSection = async () => {
   const response = await axiosInstance.get<AboutPageResponse>(
-    "/cms/pages/about-us"
+    `/cms/pages/${CMS_DOCUMENT_KEYS.ABOUT_US}`
   )
   return response.data
 }

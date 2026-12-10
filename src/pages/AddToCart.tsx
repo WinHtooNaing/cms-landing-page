@@ -55,6 +55,7 @@ import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import axios from "axios"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getPaymentQRSection } from "@/api/cms.qr"
 
 const KpayLogo = "/payments/kpay.png";
 const WavepayLogo = "/payments/WavePay.png";
@@ -185,6 +186,13 @@ const AddToCart = () => {
       console.log(err)
     }
   }
+  const {data : paymentQR} = useQuery({
+    queryKey: ["payment-qr"],
+    queryFn: async () => {
+      const response = await getPaymentQRSection()
+      return response.data.sections
+    }
+  })
   const mutationAll = useMutation({
     mutationFn: clearCart,
     onSuccess: () => {
@@ -885,18 +893,20 @@ const AddToCart = () => {
                               >
                                 {(selectedProvider) => (
                                   <div className="grid gap-4 rounded-2xl border border-primary/10 bg-linear-to-br from-primary/5 via-background to-violet-500/5 p-4 sm:grid-cols-[180px_1fr] sm:items-center">
-                                    <div className="relative mx-auto w-full max-w-44 overflow-hidden rounded-xl border bg-white p-2 shadow-sm">
+                                    {
+                                      paymentQR && paymentQR.length > 0 && (
+                                        <div className="relative mx-auto w-full max-w-44 overflow-hidden rounded-xl border bg-white p-2 shadow-sm">
                                       <img
-                                        src={
-                                          QR
-                                        }
+                                                            src={selectedProvider === "KBZ_PAY" ? paymentQR[0].imageUrl : paymentQR[1].imageUrl}
+
+                                        
                                         alt={`${selectedProvider === "KBZ_PAY" ? "KBZ Pay" : "Wave Pay"} demo QR code, not for payment`}
                                         className="h-auto w-full"
                                       />
-                                      <span className="absolute top-3 right-3 rounded-full bg-red-600 px-2 py-1 text-[9px] font-bold tracking-wider text-white uppercase">
-                                        Demo
-                                      </span>
+                                      
                                     </div>
+                                      )
+                                    }
                                     <div className="space-y-2">
                                       <div className="flex items-center gap-2 font-semibold">
                                         <QrCode className="h-4 w-4 text-primary" />
@@ -974,14 +984,12 @@ const AddToCart = () => {
                             </div>
 
                             <DialogFooter className="gap-2">
-                              <DialogClose>
-                                <Button
+                              <DialogClose render={<Button
                                   type="button"
                                   variant="outline"
                                 >
                                   Cancel
-                                </Button>
-                              </DialogClose>
+                                </Button>}/>
 
                               <Button
                                 type="submit"

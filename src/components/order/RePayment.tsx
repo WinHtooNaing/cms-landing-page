@@ -13,21 +13,22 @@ import {
 } from "../ui/dialog"
 
 import { Button } from "../ui/button"
-import { Check, QrCode, ShieldCheck } from "lucide-react"
+import { Check, LoaderIcon, QrCode, ShieldCheck } from "lucide-react"
 import { Field, FieldError, FieldLabel } from "../ui/field"
 import { Input } from "../ui/input"
 
 import { z } from "zod"
 import { paymentSchema } from "@/types/paymentSchema"
 import { submitManualPayment } from "@/api/orders"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import axios from "axios"
 import { useState } from "react"
+import { getPaymentQRSection } from "@/api/cms.qr"
 
 const KpayLogo = "/payments/kpay.png"
 const WavepayLogo = "/payments/WavePay.png"
-const QR = "/payments/qr.png"
+
 
 type CheckoutFormValues = z.input<typeof paymentSchema>
 
@@ -45,6 +46,15 @@ const getApiErrorMessage = (error: unknown) => {
 const RePayment = ({ orderId }: RePaymentProps) => {
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
+
+  const { data: paymentQR } = useQuery({
+    queryKey: ["payment-qr"],
+    queryFn: async () => {
+      const response = await getPaymentQRSection()
+      return response.data.sections
+    }})
+
+
   const {
     register,
     handleSubmit,
@@ -213,17 +223,16 @@ const RePayment = ({ orderId }: RePaymentProps) => {
             </div>
 
             {/* QR Code */}
-            <div className="grid gap-4 rounded-2xl border border-primary/10 bg-linear-to-br from-primary/5 via-background to-violet-500/5 p-4 sm:grid-cols-[180px_1fr] sm:items-center">
+            {
+              paymentQR && paymentQR.length > 0 ? (
+ <div className="grid gap-4 rounded-2xl border border-primary/10 bg-linear-to-br from-primary/5 via-background to-violet-500/5 p-4 sm:grid-cols-[180px_1fr] sm:items-center">
               <div className="relative mx-auto w-full max-w-44 overflow-hidden rounded-xl border bg-white p-2 shadow-sm">
                 <img
-                  src={QR}
+                  src={selectedProvider === "KBZ_PAY" ? paymentQR[0].imageUrl : paymentQR[1].imageUrl}
                   alt="Payment QR code"
                   className="h-auto w-full"
                 />
 
-                <span className="absolute top-3 right-3 rounded-full bg-red-600 px-2 py-1 text-[9px] font-bold tracking-wider text-white uppercase">
-                  Demo
-                </span>
               </div>
 
               <div className="space-y-2">
@@ -242,6 +251,14 @@ const RePayment = ({ orderId }: RePaymentProps) => {
                 </p>
               </div>
             </div>
+              ) : (
+                <>
+                  <LoaderIcon width={4} height={4} />
+                </>
+              )
+            }
+
+           
 
             {/* Transaction Reference */}
             <Field>
@@ -293,11 +310,9 @@ const RePayment = ({ orderId }: RePaymentProps) => {
           </div>
 
           <DialogFooter className="gap-2">
-            <DialogClose>
-              <Button type="button" variant="outline">
+            <DialogClose render={ <Button type="button" variant="outline">
                 Cancel
-              </Button>
-            </DialogClose>
+              </Button>} />
 
             <Button
               type="submit"

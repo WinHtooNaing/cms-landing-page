@@ -1,3 +1,4 @@
+import { CMS_DOCUMENT_KEYS } from "@/lib/cms-key"
 import { axiosInstance } from "./axiosInstance"
 export interface HomePageResponse {
   data: {
@@ -19,6 +20,6 @@ export interface HomeSection {
 }
 
 export const getHomeSection = async () => {
-  const response = await axiosInstance.get<HomePageResponse>("/cms/pages/home")
+  const response = await axiosInstance.get<HomePageResponse>(`/cms/pages/${CMS_DOCUMENT_KEYS.HOME}`)
   return response.data
 }

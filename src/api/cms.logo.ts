@@ -1,3 +1,4 @@
+import { CMS_DOCUMENT_KEYS } from "@/lib/cms-key"
 import { axiosInstance } from "./axiosInstance"
 export interface SiteSettingsSection {
   key: string
@@ -24,7 +25,7 @@ export interface SiteSettingsResponse {
 
 export const getLogoSection = async () => {
   const response = await axiosInstance.get<SiteSettingsResponse>(
-    "/cms/pages/site-settings"
+    `/cms/pages/${CMS_DOCUMENT_KEYS.SITE_SETTINGS}`
   )
   return response.data
 }
