@@ -1,3 +1,4 @@
+import { CMS_DOCUMENT_KEYS } from "@/lib/cms-key"
 import { axiosInstance } from "./axiosInstance"
 
 export interface FooterItem {
@@ -40,7 +41,7 @@ export interface FooterPageResponse {
 
 export const getFooterSection = async () => {
   const response = await axiosInstance.get<FooterPageResponse>(
-    "/cms/pages/footer"
+    `/cms/pages/${CMS_DOCUMENT_KEYS.FOOTER}`
   )
 
   return response.data.data

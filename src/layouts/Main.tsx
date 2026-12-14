@@ -6,7 +6,7 @@ import { Outlet } from "react-router-dom"
 const Main = () => {
   return (
     <section className="">
-      <ScrollToTop />
+      <ScrollToTop/>
       <Navbar />
       <Outlet />
       <Footer />
