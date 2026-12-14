@@ -4,10 +4,10 @@ import { useEffect, useState } from "react"
 import { Link, NavLink } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 
-import logo from "../assets/logo.png"
+import logo from "@/assets/logo.png"
 
 import { useAuthStore } from "@/store/user-store"
-import { getAddToCartItems } from "@/api/addToCart"
+import { getAddToCartItems } from "@/pages/cart/api/addToCart"
 import { getLogoSection } from "@/api/cms.logo"
 
 import { Avatar, AvatarFallback } from "./ui/avatar"

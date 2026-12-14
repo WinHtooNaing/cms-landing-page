@@ -15,11 +15,11 @@ import { Phone, Mail, MapPin } from "lucide-react"
 
 import { useQuery } from "@tanstack/react-query"
 
-import logo from "../assets/logo.png"
+import logo from "@/assets/logo.png"
 
 import { getFooterSection, type FooterItem } from "@/api/cms.footer"
 
-import { getContactSection } from "@/api/cms.contact"
+import { getContactSection } from "@/pages/contact/api/contact"
 import { getLogoSection } from "@/api/cms.logo"
 import { FOOTER_SECTION_KEYS, SITE_SETTING_SECTION_KEYS } from "@/lib/cms-key"
 
@@ -92,7 +92,6 @@ const Footer = () => {
   // Footer CMS Query
   const {
     data: footer,
-    isPending: isFooterPending,
     isError: isFooterError,
   } = useQuery({
     queryKey: ["footer"],
@@ -159,17 +158,17 @@ const Footer = () => {
   const currentYear = new Date().getFullYear()
 
   // Footer Loading State
-  if (isFooterPending) {
-    return (
-      <footer className="mt-20 border-t border-border py-16">
-        <div className="mx-auto max-w-7xl px-6">
-          <p className="text-center text-sm text-muted-foreground">
-            Loading footer...
-          </p>
-        </div>
-      </footer>
-    )
-  }
+  // if (isFooterPending) {
+  //   return (
+  //     <footer className="mt-20 border-t border-border py-16">
+  //       <div className="mx-auto max-w-7xl px-6">
+  //         <p className="text-center text-sm text-muted-foreground">
+  //           Loading footer...
+  //         </p>
+  //       </div>
+  //     </footer>
+  //   )
+  // }
 
   // Footer Error State
   if (isFooterError) {
