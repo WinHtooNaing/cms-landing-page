@@ -1,17 +1,18 @@
 import Main from "./layouts/Main"
-import Aboutpage from "./pages/About"
-import Homepage from "./pages/Home"
+import Aboutpage from "./pages/about"
+import Homepage from "./pages/home"
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
-import Productspage from "./pages/Products"
-import Contactpage from "./pages/Contact"
-import ProductDetails from "./pages/ProductDetails"
-import AddToCart from "./pages/AddToCart"
-import Register from "./pages/auth/Register"
-import Login from "./pages/auth/Login"
+import Productspage from "./pages/products"
+import Contactpage from "./pages/contact"
+import ProductDetails from "./pages/product-details"
+import AddToCart from "./pages/cart"
+import Register from "./pages/auth/register"
+import Login from "./pages/auth/login"
 import AuthProvider from "./provider/AuthProvider"
 import RouteProtect from "./components/auth/RouteProtect"
-import OrderPage from "./pages/Order"
-import Profile from "./pages/Profile"
+import OrderPage from "./pages/orders"
+import OrderDetailsPage from "./pages/order-details"
+import Profile from "./pages/profile"
 import ForgotPassword from "./pages/auth/forgot-password"
 import ResetPassword from "./pages/auth/reset-password"
 import VerifyEmail from "./pages/auth/verify-email"
@@ -56,6 +57,10 @@ export function App() {
             {
               path: "order",
               element: <OrderPage />,
+            },
+            {
+              path: "order/:id",
+              element: <OrderDetailsPage />,
             },
             {
               path: "/profile",

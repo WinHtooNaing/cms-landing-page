@@ -15,12 +15,13 @@ import { Phone, Mail, MapPin } from "lucide-react"
 
 import { useQuery } from "@tanstack/react-query"
 
-import logo from "../assets/logo.png"
+import logo from "@/assets/logo.png"
 
 import { getFooterSection, type FooterItem } from "@/api/cms.footer"
 
-import { getContactSection } from "@/api/cms.contact"
+import { getContactSection } from "@/pages/contact/api/contact"
 import { getLogoSection } from "@/api/cms.logo"
+import { FOOTER_SECTION_KEYS, SITE_SETTING_SECTION_KEYS } from "@/lib/cms-key"
 
 // Social media icon mapping
 const socialIcons: Record<string, React.ElementType> = {
@@ -82,7 +83,7 @@ const Footer = () => {
     })
   
     const headerSection = siteSettings?.data.sections.find(
-      (section) => section.key === "header"
+      (section) => section.key === SITE_SETTING_SECTION_KEYS.HEADER
     )
   
     const logoUrl = headerSection?.imageUrl || logo
@@ -91,7 +92,6 @@ const Footer = () => {
   // Footer CMS Query
   const {
     data: footer,
-    isPending: isFooterPending,
     isError: isFooterError,
   } = useQuery({
     queryKey: ["footer"],
@@ -110,13 +110,13 @@ const Footer = () => {
   // Find footer sections
   const sections = footer?.sections ?? []
 
-  const description = sections.find((section) => section.key === "description")
+  const description = sections.find((section) => section.key === FOOTER_SECTION_KEYS.DESCRIPTION)
 
   const supportLinks = sections.find(
-    (section) => section.key === "support-links"
+    (section) => section.key === FOOTER_SECTION_KEYS.SUPPORT_LINKS
   )
 
-  const socialMedia = sections.find((section) => section.key === "social-media")
+  const socialMedia = sections.find((section) => section.key === FOOTER_SECTION_KEYS.SOCIAL_MEDIA)
 
   // Quick Links
   const quickLinks = [
@@ -158,17 +158,17 @@ const Footer = () => {
   const currentYear = new Date().getFullYear()
 
   // Footer Loading State
-  if (isFooterPending) {
-    return (
-      <footer className="mt-20 border-t border-border py-16">
-        <div className="mx-auto max-w-7xl px-6">
-          <p className="text-center text-sm text-muted-foreground">
-            Loading footer...
-          </p>
-        </div>
-      </footer>
-    )
-  }
+  // if (isFooterPending) {
+  //   return (
+  //     <footer className="mt-20 border-t border-border py-16">
+  //       <div className="mx-auto max-w-7xl px-6">
+  //         <p className="text-center text-sm text-muted-foreground">
+  //           Loading footer...
+  //         </p>
+  //       </div>
+  //     </footer>
+  //   )
+  // }
 
   // Footer Error State
   if (isFooterError) {

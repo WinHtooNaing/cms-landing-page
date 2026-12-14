@@ -4,10 +4,10 @@ import { useEffect, useState } from "react"
 import { Link, NavLink } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 
-import logo from "../assets/logo.png"
+import logo from "@/assets/logo.png"
 
 import { useAuthStore } from "@/store/user-store"
-import { getAddToCartItems } from "@/api/addToCart"
+import { getAddToCartItems } from "@/pages/cart/api/addToCart"
 import { getLogoSection } from "@/api/cms.logo"
 
 import { Avatar, AvatarFallback } from "./ui/avatar"
@@ -21,12 +21,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { CMS_DOCUMENT_KEYS } from "@/lib/cms-key"
+import { CMS_DOCUMENT_KEYS, SITE_SETTING_SECTION_KEYS } from "@/lib/cms-key"
 
 const Navbar = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
-
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
     handleScroll()
@@ -44,7 +43,7 @@ const Navbar = () => {
   })
 
   const headerSection = siteSettings?.data.sections.find(
-    (section) => section.key === "header"
+    (section) => section.key === SITE_SETTING_SECTION_KEYS.HEADER
   )
 
   const logoUrl = headerSection?.imageUrl || logo
@@ -176,11 +175,16 @@ const Navbar = () => {
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
+                    <button
+      type="button"
+      className="rounded-full outline-none"
+    >
                     <Avatar>
                       <AvatarFallback>
                         {user.name.slice(0, 1).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
+                    </button>
                   }
                 >
                   Open
@@ -215,7 +219,7 @@ const Navbar = () => {
               
 <Link
   to="/login"
-  className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-primary/20 bg-gradient-to-r from-primary to-primary/50 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30 active:scale-95"
+  className="group relative hidden items-center gap-2 overflow-hidden rounded-full border border-primary/20 bg-gradient-to-r from-primary to-primary/50 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30 active:scale-95 md:inline-flex"
 >
   {/* Hover shine effect */}
   <span className="absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[120%]" />
@@ -300,6 +304,19 @@ const Navbar = () => {
               {link.name}
             </NavLink>
           ))}
+          {!user && (
+            <Link
+              to="/login"
+              onClick={closeSidebar}
+              className="group relative mt-3 inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-primary/20 bg-gradient-to-r from-primary to-primary/50 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:shadow-xl hover:shadow-primary/30 active:scale-95"
+            >
+              <LogIn
+                size={18}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
+              Login
+            </Link>
+          )}
         </div>
       </aside>
     </>
