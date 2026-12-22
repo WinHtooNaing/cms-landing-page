@@ -124,15 +124,15 @@ const Productspage = () => {
   if (products.isPending && categories.isPending) {
     return (
       <>
-        <section className="mt-20 flex min-h-screen gap-6 px-[5%] py-10 max-md:flex-col">
-          <aside className="h-fit w-full shrink-0 rounded-2xl border border-white/60 bg-white/30 p-6 shadow-xl shadow-slate-200/40 backdrop-blur-2xl md:sticky md:top-28 md:w-1/5">
+        <section className="mt-20 flex min-h-screen flex-col gap-6 px-[5%] py-10 xl:flex-row">
+          <aside className="h-fit w-full shrink-0 rounded-2xl border border-white/60 bg-white/30 p-6 shadow-xl shadow-slate-200/40 backdrop-blur-2xl xl:sticky xl:top-28 xl:w-1/5">
             <div>
               <Card>
                 <Skeleton className="h-50 w-full" />
               </Card>
             </div>
           </aside>
-          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid w-full min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }, (_, index) => (
               <ProductSkeleton key={index} />
             ))}
@@ -142,7 +142,7 @@ const Productspage = () => {
     )
   }
   return (
-    <section className="relative mt-30 flex min-h-screen gap-6 px-[5%] py-10 max-md:flex-col">
+    <section className="relative mt-30 flex min-h-screen flex-col gap-6 px-[5%] py-10 xl:flex-row">
       {/* Background Glow */}
       <div className="pointer-events-none fixed top-40 left-0 -z-10 h-72 w-72 rounded-full bg-primary/10 blur-[100px]" />
       <div className="pointer-events-none fixed top-1/2 right-0 -z-10 h-72 w-72 rounded-full bg-violet-300/20 blur-[100px]" />
@@ -152,7 +152,7 @@ const Productspage = () => {
         variants={sidebarVariants}
         initial="hidden"
         animate="visible"
-        className="h-fit w-full shrink-0 rounded-2xl border border-white/60 bg-white/30 p-6 shadow-xl shadow-slate-200/40 backdrop-blur-2xl md:sticky md:top-28 md:w-1/5"
+        className="h-fit w-full shrink-0 rounded-2xl border border-white/60 bg-white/30 p-6 shadow-xl shadow-slate-200/40 backdrop-blur-2xl xl:sticky xl:top-28 xl:w-1/5"
       >
         {/* Categories */}
         <motion.div variants={itemVariants}>
@@ -282,12 +282,12 @@ const Productspage = () => {
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="min-w-0 flex-1"
+        className="w-full min-w-0 flex-1"
       >
         <div className="mb-6 flex justify-end">
           <form
             key={search}
-            className="flex w-full items-center gap-2 rounded-2xl border border-primary/15 bg-card/80 p-2 shadow-lg shadow-primary/5 backdrop-blur-xl transition-shadow focus-within:border-primary/40 focus-within:shadow-primary/10 sm:max-w-md"
+            className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-primary/15 bg-card/80 p-2 shadow-lg shadow-primary/5 backdrop-blur-xl transition-shadow focus-within:border-primary/40 focus-within:shadow-primary/10 sm:max-w-md"
             onSubmit={(event) => {
               event.preventDefault()
               const formData = new FormData(event.currentTarget)
