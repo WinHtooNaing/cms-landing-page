@@ -28,3 +28,14 @@ jobs:
 
       - name: Build application
         run: npm run build
+
+         # Connect GitHub Actions to AWS using OIDC
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::696771393140:role/intern-GitHub-Actions-Role
+          aws-region: ap-southeast-1
+
+      # Verify AWS authentication
+      - name: Verify AWS Identity
+        run: aws sts get-caller-identity
