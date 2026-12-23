@@ -34,10 +34,12 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
-      - name: Configure SSH
+      
+      - name: Test SSH Network
         run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -T 10 -v -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+          echo "Testing EC2 SSH connection..."
+          nc -vz -w 10 "${{ secrets.EC2_HOST }}" 22
+
 
       - name: Prepare EC2 Directory
         run: |
