@@ -8,18 +8,13 @@ on:
 
   workflow_dispatch:
 
-# Allow GitHub Actions to request an OIDC token
-permissions:
-  id-token: write
-  contents: read
-
 jobs:
-  build:
-    name: Build React Application
+  deploy:
+    name: Build and Deploy
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -28,19 +23,39 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
 
-      - name: Build application
+      - name: Build Project
         run: npm run build
 
-      # Connect GitHub Actions to AWS using OIDC
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v4
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
         with:
-          role-to-assume: arn:aws:iam::696771393140:role/intern-GitHub-Actions-Role
-          aws-region: ap-southeast-1
+          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
-      # Verify AWS authentication
-      - name: Verify AWS Identity
-        run: aws sts get-caller-identity
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Prepare EC2 Directory
+        run: |
+          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
+            "rm -rf ~/techheaven-dist && mkdir -p ~/techheaven-dist"
+
+      - name: Upload Build Files
+        run: |
+          scp -r dist/. \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:~/techheaven-dist/
+
+      - name: Deploy to Nginx
+        run: |
+          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
+            "sudo mkdir -p /var/www/intern-project &&
+             sudo find /var/www/intern-project -mindepth 1 -delete &&
+             sudo cp -a ~/techheaven-dist/. /var/www/intern-project/ &&
+             rm -rf ~/techheaven-dist"
+
+      - name: Deployment Completed
+        run: echo "TechHeaven deployed successfully!"
