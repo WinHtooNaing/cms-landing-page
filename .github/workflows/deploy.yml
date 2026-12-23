@@ -37,7 +37,7 @@ jobs:
       - name: Configure SSH
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+          ssh-keyscan -T 10 -v -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
 
       - name: Prepare EC2 Directory
         run: |
