@@ -75,25 +75,21 @@ const SupportLink = ({ item }: { item: FooterItem }) => {
 }
 
 const Footer = () => {
-   const { data: siteSettings } = useQuery({
-      queryKey: ["site-settings"],
-      queryFn: getLogoSection,
-      staleTime: 0,
-      refetchInterval: 30 * 1000,
-    })
-  
-    const headerSection = siteSettings?.data.sections.find(
-      (section) => section.key === SITE_SETTING_SECTION_KEYS.HEADER
-    )
-  
-    const logoUrl = headerSection?.imageUrl || logo
+  const { data: siteSettings } = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: getLogoSection,
+    staleTime: 0,
+    refetchInterval: 30 * 1000,
+  })
 
+  const headerSection = siteSettings?.data.sections.find(
+    (section) => section.key === SITE_SETTING_SECTION_KEYS.HEADER
+  )
+
+  const logoUrl = headerSection?.imageUrl || logo
 
   // Footer CMS Query
-  const {
-    data: footer,
-    isError: isFooterError,
-  } = useQuery({
+  const { data: footer, isError: isFooterError } = useQuery({
     queryKey: ["footer"],
     queryFn: getFooterSection,
   })
@@ -110,13 +106,17 @@ const Footer = () => {
   // Find footer sections
   const sections = footer?.sections ?? []
 
-  const description = sections.find((section) => section.key === FOOTER_SECTION_KEYS.DESCRIPTION)
+  const description = sections.find(
+    (section) => section.key === FOOTER_SECTION_KEYS.DESCRIPTION
+  )
 
   const supportLinks = sections.find(
     (section) => section.key === FOOTER_SECTION_KEYS.SUPPORT_LINKS
   )
 
-  const socialMedia = sections.find((section) => section.key === FOOTER_SECTION_KEYS.SOCIAL_MEDIA)
+  const socialMedia = sections.find(
+    (section) => section.key === FOOTER_SECTION_KEYS.SOCIAL_MEDIA
+  )
 
   // Quick Links
   const quickLinks = [
@@ -298,7 +298,7 @@ const Footer = () => {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-6 text-center sm:px-10 md:flex-row md:text-left">
           <p className="text-sm text-primary">
-            © {currentYear} Tech Haven. All rights reserved.
+            © {currentYear} Intern Project. All rights reserved.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-5 text-sm">
