@@ -33,7 +33,7 @@ jobs:
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
-      
+
       - name: Configure SSH
         run: |
           mkdir -p ~/.ssh
@@ -44,37 +44,19 @@ jobs:
 
           chmod 600 ~/.ssh/known_hosts
 
-          echo "Known Hosts:"
-          cat ~/.ssh/known_hosts
-      
-      
-      - name: Test SSH Connection
-        run: |
-          ssh -o BatchMode=yes \
-              -o StrictHostKeyChecking=yes \
-              "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
-              "echo 'SSH connection successful!'"
-
-      
-      - name: Test SSH Network
-        run: |
-          echo "Testing EC2 SSH connection..."
-          nc -vz -w 10 "${{ secrets.EC2_HOST }}" 22
-
-
       - name: Prepare EC2 Directory
         run: |
-          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
-            "rm -rf ~/techheaven-dist && mkdir -p ~/techheaven-dist"
+          ssh "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
+            "mkdir -p ~/techheaven-dist"
 
       - name: Upload Build Files
         run: |
           scp -r dist/. \
-            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:~/techheaven-dist/
+            "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:~/techheaven-dist/"
 
       - name: Deploy to Nginx
         run: |
-          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
+          ssh "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
             "sudo mkdir -p /var/www/intern-project &&
              sudo find /var/www/intern-project -mindepth 1 -delete &&
              sudo cp -a ~/techheaven-dist/. /var/www/intern-project/ &&
