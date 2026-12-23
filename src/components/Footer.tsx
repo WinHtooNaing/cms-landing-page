@@ -298,7 +298,7 @@ const Footer = () => {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-6 text-center sm:px-10 md:flex-row md:text-left">
           <p className="text-sm text-primary">
-            © {currentYear} Intern Project. All rights reserved.
+            © {currentYear} Intern Project.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-5 text-sm">
