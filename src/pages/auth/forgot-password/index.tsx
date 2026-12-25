@@ -54,7 +54,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-28">
+    <section className="relative flex min-h-[60vh] items-center justify-center overflow-hidden px-4 py-14 sm:py-20">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-20 left-20 h-80 w-80 rounded-full bg-primary/30 blur-[120px]" />
         <div className="absolute right-0 bottom-10 h-96 w-96 rounded-full bg-primary/30 blur-[140px]" />
@@ -66,7 +66,7 @@ export default function ForgotPassword() {
         transition={{ duration: 0.6, ease: "easeOut" }}
         className="w-full max-w-md"
       >
-        <div className="rounded-3xl border border-white/50 bg-white/30 p-6 shadow-2xl shadow-black/5 backdrop-blur-2xl sm:p-9 dark:border-white/10 dark:bg-white/5">
+        <div className="rounded-[1.75rem] border border-border bg-card p-6 shadow-[0_32px_64px_-40px_rgba(52,36,24,0.35)] sm:p-9">
           <div className="mb-8 text-center">
             <h1 className="text-3xl font-bold tracking-tight">
               Forgot password?
@@ -104,7 +104,7 @@ export default function ForgotPassword() {
                           {...field}
                           type="email"
                           placeholder="Enter your email address"
-                          className={`${fieldState.invalid ? "border-red-500" : ""} h-12 rounded-xl bg-white/30 pl-10 backdrop-blur-xl focus-visible:border-primary focus-visible:ring-primary/50`}
+                          className={`${fieldState.invalid ? "border-destructive" : ""} h-12 rounded-xl bg-background pl-10 focus-visible:border-primary focus-visible:ring-primary/50`}
                         />
                       </div>
                       {fieldState.invalid && (

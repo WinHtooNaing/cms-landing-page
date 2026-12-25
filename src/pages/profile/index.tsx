@@ -74,7 +74,7 @@ const Profile = () => {
 
   if (profileQuery.isPending) {
     return (
-      <main className="relative mt-20 min-h-[70vh] px-4 py-10 sm:px-6" aria-label="Loading profile">
+      <main className="relative min-h-[70vh] px-4 py-10 sm:px-6" aria-label="Loading profile">
         <div className="mx-auto max-w-3xl">
           <header className="mb-8 space-y-3">
             <Skeleton className="h-4 w-28" />
@@ -101,7 +101,7 @@ const Profile = () => {
 
   if (profileQuery.isError) {
     return (
-      <main className="mx-auto mt-20 max-w-3xl px-4 py-10">
+      <main className="mx-auto max-w-3xl px-4 py-10">
         <Card>
           <CardHeader>
             <CardTitle>Unable to load your profile</CardTitle>
@@ -125,7 +125,7 @@ const Profile = () => {
   }
 
   return (
-    <main className="relative mt-20 min-h-[70vh] overflow-hidden px-4 py-10 sm:px-6">
+    <main className="relative min-h-[70vh] overflow-hidden px-4 py-10 sm:px-6">
       <div className="pointer-events-none fixed inset-0 -z-10">
         <div className="absolute -top-20 left-[10%] size-80 rounded-full bg-primary/20 blur-[120px]" />
         <div className="absolute top-1/3 right-0 size-96 rounded-full bg-primary/20 blur-[140px]" />
@@ -142,7 +142,7 @@ const Profile = () => {
           </p>
         </header>
 
-        <Card className="border-white/60 bg-white/40 shadow-xl shadow-slate-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
+        <Card className="border-border bg-card shadow-[0_32px_64px_-40px_rgba(52,36,24,0.35)]">
           <CardHeader>
             <CardTitle>Personal information</CardTitle>
             <CardDescription>

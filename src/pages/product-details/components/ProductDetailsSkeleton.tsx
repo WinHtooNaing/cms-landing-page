@@ -1,29 +1,40 @@
-import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 
 const ProductDetailsSkeleton = () => {
   return (
-    <div className="relative container mx-auto px-4 pt-25 md:px-10 lg:px-30">
-      <div className="pointer-events-none absolute top-20 left-20 z-0 h-80 w-80 rounded-full bg-primary/30 blur-[120px] sm:top-50 sm:left-100 sm:h-100 sm:w-150" />
-      <div className="pointer-events-none absolute top-20 right-0 z-0 h-80 w-80 rounded-full bg-primary/30 blur-[120px]" />
+    <div className="wrap pt-6 pb-10">
+      <Skeleton className="h-4 w-64 rounded-full" />
 
-      <Card className="relative z-10 overflow-hidden">
-        <CardContent className="grid grid-cols-1 gap-8 p-6 md:grid-cols-[1fr_2fr] md:p-10">
-          <Skeleton className="aspect-square w-full max-w-80" />
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+        <Skeleton className="aspect-square w-full rounded-[1.75rem]" />
 
-          <div className="flex flex-col">
-            <Skeleton className="mb-3 h-10 w-full max-w-100" />
-            <Skeleton className="mb-4 h-10 w-full max-w-80" />
-
-            <Skeleton className="mb-4 h-20 w-full max-w-120" />
-
-            <div className="flex flex-wrap gap-4">
-              <Skeleton className="mb-4 h-10 w-30" />
-              <Skeleton className="mb-4 h-10 w-30" />
-            </div>
+        <div className="flex flex-col gap-4 py-2">
+          <div className="flex gap-2">
+            <Skeleton className="h-7 w-24 rounded-full" />
+            <Skeleton className="h-7 w-20 rounded-full" />
           </div>
-        </CardContent>
-      </Card>
+          <Skeleton className="h-10 w-11/12 rounded-xl" />
+          <Skeleton className="h-10 w-2/3 rounded-xl" />
+          <Skeleton className="mt-2 h-28 w-full rounded-2xl" />
+          <Skeleton className="h-5 w-full rounded-full" />
+          <Skeleton className="h-5 w-10/12 rounded-full" />
+          <Skeleton className="h-5 w-8/12 rounded-full" />
+          <div className="mt-2 flex gap-3">
+            <Skeleton className="h-12 w-32 rounded-full" />
+            <Skeleton className="h-12 flex-1 rounded-full" />
+          </div>
+          <Skeleton className="h-12 w-full rounded-full" />
+        </div>
+      </div>
+
+      <div className="mt-16 space-y-6">
+        <Skeleton className="h-9 w-56 rounded-lg" />
+        <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} className="aspect-[4/5] w-full rounded-2xl" />
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

@@ -26,7 +26,7 @@ const Contactpage = () => {
 
   if (isPending) {
     return (
-      <main className="min-h-screen px-4 pt-28 sm:px-6 lg:px-10">
+      <main className="min-h-[60vh] px-4 pt-10 sm:px-6 sm:pt-12 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <section className="mb-12 flex flex-col items-center gap-4">
             <Skeleton className="h-10 w-56 rounded-full" />
@@ -71,7 +71,7 @@ const Contactpage = () => {
   ]
 
   return (
-    <main className="min-h-screen bg-background px-4 pt-28 text-foreground sm:px-6 lg:px-10">
+    <main className="min-h-[70vh] bg-background px-4 pt-10 text-foreground sm:px-6 sm:pt-12 lg:px-10">
       <div className="pointer-events-none absolute top-20 left-20 z-0 h-80 w-80 rounded-full bg-primary/30 blur-[120px] sm:top-50 sm:left-100 sm:h-100 sm:w-150" />
 
       <div className="mx-auto max-w-7xl">

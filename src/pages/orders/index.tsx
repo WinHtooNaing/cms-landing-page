@@ -118,7 +118,7 @@ const OrderPage = () => {
         )
 
   return (
-    <main className="relative mt-20 min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:px-10">
+    <main className="relative min-h-[70vh] overflow-hidden px-4 py-8 sm:px-6 lg:px-10">
       
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-20 left-[8%] h-80 w-80 rounded-full bg-primary/20 blur-[120px]" />
@@ -199,7 +199,7 @@ const OrderPage = () => {
         ) : isError ? (
           /* Error */
           <section className="rounded-xl border bg-card px-6 py-14 text-center">
-            <CircleAlert className="mx-auto mb-4 size-10 text-red-500" />
+            <CircleAlert className="mx-auto mb-4 size-10 text-destructive" />
 
             <h2 className="text-xl font-bold">
               Couldn't load your orders

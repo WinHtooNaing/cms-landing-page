@@ -260,14 +260,14 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden bg-white">
-      <header className="flex items-center gap-3 border-b border-slate-100 p-4">
+    <section className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
+      <header className="flex items-center gap-3 border-b border-border p-4">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Sparkles className="size-5" />
         </div>
         <div className="min-w-0">
-          <h2 className="font-bold text-slate-900">AI Shopping Assistant</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="font-bold text-foreground">AI Shopping Assistant</h2>
+          <p className="text-xs text-muted-foreground">
             Find, compare, and add catalog products
           </p>
         </div>
@@ -276,7 +276,7 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
       <div className="flex-1 overflow-y-auto p-4">
         <div className="mb-4 flex gap-2">
           <Bot className="mt-1 size-4 shrink-0 text-primary" />
-          <p className="rounded-xl bg-slate-50 px-3 py-2 text-sm leading-6 text-slate-700">
+          <p className="rounded-xl bg-muted px-3 py-2 text-sm leading-6 text-foreground">
             I can find products, compare options, and help you add a
             recommendation to your cart.
           </p>
@@ -313,8 +313,8 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
                   <p
                     className={`max-w-[90%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm leading-6 ${
                       message.role === "user"
-                        ? "bg-primary text-white"
-                        : "bg-slate-50 text-slate-700"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-foreground"
                     }`}
                   >
                     {message.content}
@@ -331,21 +331,21 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
                         return (
                           <div
                             key={productId}
-                            className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2"
+                            className="flex items-center gap-3 rounded-xl border border-border bg-card p-2"
                           >
                             <img
                               src={product.imageUrl}
                               alt=""
-                              className="size-12 shrink-0 rounded-lg bg-slate-100 object-cover"
+                              className="size-12 shrink-0 rounded-lg bg-muted object-cover"
                             />
                             <div className="min-w-0 flex-1">
                               <Link
                                 to={`/products/${productId}`}
-                                className="block truncate text-sm font-semibold text-slate-800 hover:text-primary"
+                                className="block truncate text-sm font-semibold text-foreground hover:text-primary"
                               >
                                 {product.name}
                               </Link>
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-muted-foreground">
                                 {Number(product.price).toLocaleString()} Ks
                                 {availableQuantity <= 0 && " · Out of stock"}
                               </p>
@@ -375,7 +375,7 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
               </div>
             ))}
             {isSending && (
-              <div className="flex items-center gap-2 text-sm text-slate-500">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <LoaderCircle className="size-4 animate-spin" />
                 Thinking...
               </div>
@@ -384,13 +384,13 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
         )}
 
         {error && (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p role="alert" className="mt-3 text-sm text-destructive">
             {error}
           </p>
         )}
       </div>
 
-      <footer className="border-t border-slate-100 p-3">
+      <footer className="border-t border-border p-3">
         <form onSubmit={handleSubmit} className="flex items-end gap-2">
           <Textarea
             value={question}
@@ -400,7 +400,7 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
             maxLength={1000}
             rows={2}
             disabled={isSending}
-            className="min-h-12 resize-y bg-white text-sm"
+            className="min-h-12 resize-y bg-card text-sm"
           />
           <Button
             type="submit"
@@ -416,7 +416,7 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
             )}
           </Button>
         </form>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-muted-foreground">
           AI may be inaccurate. Confirm product details with the store.
         </p>
       </footer>

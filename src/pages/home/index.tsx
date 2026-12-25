@@ -1,66 +1,88 @@
-import { getHomeSection } from "./api/cms.home"
-import CategoryList from "./components/CategoryList"
-import { ImageCaarousel } from "./components/ImageCarousel"
-import BrandList from "./components/BrandList"
-import ProductLists from "./components/ProductLists"
 import { useQuery } from "@tanstack/react-query"
-import { HOME_SECTION_KEYS } from "@/lib/cms-key"
-import CarouselSkeleton from "./components/CarouselSkeleton"
-import ProductSkeleton from "@/components/skeleton/ProductSkeleton"
-import CategorySkeleton from "./components/CategorySkeleton"
+import { RotateCw } from "lucide-react"
+
 import { Skeleton } from "@/components/ui/skeleton"
+import ProductSkeleton from "@/components/skeleton/ProductSkeleton"
+import { HOME_SECTION_KEYS } from "@/lib/cms-key"
+import { getHomeSection } from "./api/cms.home"
+import HeroCarousel from "./components/HeroCarousel"
+import BenefitsStrip from "./components/BenefitsStrip"
+import CategoryShowcase from "./components/CategoryShowcase"
+import NewArrivals from "./components/NewArrivals"
+import PromoBanner from "./components/PromoBanner"
+import BrandStrip from "./components/BrandStrip"
+
+const HomeSkeleton = () => (
+  <div className="wrap space-y-6 pt-4 sm:pt-6" aria-label="Loading storefront">
+    <Skeleton className="h-[600px] w-full rounded-[1.75rem] sm:rounded-[2.25rem] lg:h-[640px]" />
+    <div className="grid grid-cols-1 gap-1 overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      {Array.from({ length: 4 }, (_, index) => (
+        <div key={index} className="flex items-center gap-3.5 bg-card p-5">
+          <Skeleton className="size-11 shrink-0 rounded-xl" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-3.5 w-2/3 rounded-full" />
+            <Skeleton className="h-3 w-full rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+    <div className="space-y-6 pt-12">
+      <div className="space-y-3">
+        <Skeleton className="h-3 w-28 rounded-full" />
+        <Skeleton className="h-9 w-72 max-w-full rounded-lg" />
+      </div>
+      <div className="grid gap-5 md:grid-cols-2">
+        <Skeleton className="h-[300px] w-full rounded-[1.75rem]" />
+        <Skeleton className="h-[300px] w-full rounded-[1.75rem]" />
+      </div>
+    </div>
+    <div className="space-y-6 pt-12">
+      <Skeleton className="h-9 w-56 rounded-lg" />
+      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <ProductSkeleton key={index} />
+        ))}
+      </div>
+    </div>
+  </div>
+)
+
 const Homepage = () => {
-  const { data: sections = [], isPending } = useQuery({
+  const {
+    data: sections = [],
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["home"],
-    queryFn: async () => {
-      const response = await getHomeSection()
-      return response.data.sections
-    },
+    queryFn: async () => (await getHomeSection()).data.sections,
   })
-  if (isPending) {
+
+  if (isPending) return <HomeSkeleton />
+
+  if (isError) {
     return (
-      <div className="mx-auto mt-30 w-[90%] space-y-16">
-        <CarouselSkeleton />
-        <section aria-label="Loading categories">
-          <div className="mb-8 space-y-2 px-2">
-            <Skeleton className="h-8 w-56" />
-            <Skeleton className="h-4 w-72 max-w-full" />
-          </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, index) => (
-              <CategorySkeleton key={index} />
-            ))}
-          </div>
-        </section>
-        <section aria-label="Loading brands">
-          <div className="mb-8 space-y-2 px-2">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-4 w-72 max-w-full" />
-          </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, index) => (
-              <div
-                key={index}
-                className="rounded-2xl border border-white/50 bg-white/30 p-3 shadow-lg"
-              >
-                <Skeleton className="h-52 w-full rounded-xl" />
-                <Skeleton className="mx-2 my-4 h-5 w-2/3" />
-              </div>
-            ))}
-          </div>
-        </section>
-        <section aria-label="Loading products">
-          <Skeleton className="mx-auto mb-10 h-10 w-64 max-w-full" />
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, index) => (
-              <ProductSkeleton key={index} />
-            ))}
-          </div>
-        </section>
+      <div className="wrap flex min-h-[60vh] flex-col items-center justify-center gap-4 pt-10 text-center">
+        <h1 className="text-2xl font-bold sm:text-3xl">
+          We couldn't load the storefront
+        </h1>
+        <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+          Something went wrong while fetching the latest collections. Check
+          your connection and try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="mt-2 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <RotateCw className="size-4" aria-hidden="true" />
+          Try again
+        </button>
       </div>
     )
   }
-  const image_carousel = sections.find(
+
+  const imageCarousel = sections.find(
     ({ key }) => key === HOME_SECTION_KEYS.IMAGE_CAROUSEL
   )
   const category = sections.find(
@@ -71,11 +93,13 @@ const Homepage = () => {
   )
 
   return (
-    <div className="mx-auto mt-30 w-[90%]">
-      <ImageCaarousel slides={image_carousel?.items ?? []} />
-      <ProductLists data={collection?.items ?? []} />
-      <CategoryList data={category?.items ?? []} />
-      <BrandList />
+    <div className="pb-4">
+      <HeroCarousel slides={imageCarousel?.items ?? []} />
+      <BenefitsStrip />
+      <CategoryShowcase data={category?.items ?? []} />
+      <NewArrivals data={collection?.items ?? []} />
+      <PromoBanner />
+      <BrandStrip />
     </div>
   )
 }

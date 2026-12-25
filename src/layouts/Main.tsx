@@ -1,18 +1,22 @@
 import Footer from "@/components/Footer"
 import Navbar from "@/components/Nav"
 import ScrollToTop from "@/components/ScrollToTop"
+import WishlistDrawer from "@/components/WishlistDrawer"
 import AIShoppingAssistantDrawer from "@/pages/products/components/AIShoppingAssistantDrawer"
 import { Outlet } from "react-router-dom"
 
 const Main = () => {
   return (
-    <section className="">
-      <ScrollToTop/>
+    <div className="flex min-h-dvh flex-col">
+      <ScrollToTop />
       <Navbar />
-      <Outlet />
+      <main className="flex-1">
+        <Outlet />
+      </main>
       <Footer />
+      <WishlistDrawer />
       <AIShoppingAssistantDrawer />
-    </section>
+    </div>
   )
 }
 

@@ -1,51 +1,48 @@
-import { Button } from "@/components/ui/button"
 import { Link } from "react-router-dom"
+import { useQuery } from "@tanstack/react-query"
 import {
-  Target,
+  ArrowRight,
+  CheckCircle2,
   Eye,
   Heart,
-  ShieldCheck,
-  Lightbulb,
-  Users,
-  CheckCircle2,
-  Zap,
   Headphones,
+  Lightbulb,
+  ShieldCheck,
+  Sparkles,
+  Target,
   Truck,
-  ShieldAlert,
+  Users,
+  Zap,
 } from "lucide-react"
-import { CardContent, Card } from "@/components/ui/card"
-import { motion } from "motion/react"
-import Typewriter from "@/components/TypeWriter"
-import { getAboutSection } from "./api/cms.about"
-import { useQuery } from "@tanstack/react-query"
-import { ABOUT_SECTION_KEYS } from "@/lib/cms-key"
+
 import { Skeleton } from "@/components/ui/skeleton"
-const sectionVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" as const },
-  },
-}
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.12,
-    },
-  },
-}
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: "easeOut" as const },
-  },
-}
+import { ABOUT_SECTION_KEYS } from "@/lib/cms-key"
+import { getAboutSection } from "./api/cms.about"
+
 const coreValueIcons = [ShieldCheck, Heart, Lightbulb, Users]
-const whyChooseUsIcons = [Headphones, Truck, Heart, ShieldAlert]
+const whyChooseUsIcons = [Headphones, Truck, Heart, ShieldCheck]
+
+const AboutSkeleton = () => (
+  <div className="wrap pt-8 pb-12" aria-label="Loading about page">
+    <div className="max-w-3xl space-y-5">
+      <Skeleton className="h-7 w-36 rounded-full" />
+      <Skeleton className="h-14 w-full max-w-2xl rounded-2xl" />
+      <Skeleton className="h-5 w-full max-w-xl rounded-full" />
+      <Skeleton className="h-5 w-3/4 max-w-lg rounded-full" />
+    </div>
+    <div className="mt-12 grid gap-8 lg:grid-cols-2">
+      <Skeleton className="h-80 rounded-[1.75rem]" />
+      <div className="space-y-4 py-2">
+        <Skeleton className="h-4 w-28 rounded-full" />
+        <Skeleton className="h-10 w-4/5 rounded-xl" />
+        <Skeleton className="h-5 w-full rounded-full" />
+        <Skeleton className="h-5 w-full rounded-full" />
+        <Skeleton className="h-5 w-2/3 rounded-full" />
+      </div>
+    </div>
+  </div>
+)
+
 const Aboutpage = () => {
   const { data: sections = [], isPending } = useQuery({
     queryKey: ["about"],
@@ -54,37 +51,8 @@ const Aboutpage = () => {
       return response.data.sections
     },
   })
-  if (isPending) {
-    return (
-      <main className="relative min-h-screen overflow-hidden px-6 pt-32 pb-20 sm:px-10">
-        <div className="mx-auto max-w-7xl space-y-16">
-          <section className="space-y-6 pl-4 sm:pl-16">
-            <Skeleton className="h-8 w-36 rounded-full" />
-            <Skeleton className="h-12 w-full max-w-3xl" />
-            <Skeleton className="h-5 w-full max-w-2xl" />
-            <Skeleton className="h-5 w-3/4 max-w-xl" />
-          </section>
-          <section className="grid gap-8 md:grid-cols-2">
-            <Skeleton className="h-72 rounded-2xl" />
-            <div className="space-y-4 py-4">
-              <Skeleton className="h-8 w-2/3" />
-              <Skeleton className="h-5 w-full" />
-              <Skeleton className="h-5 w-full" />
-              <Skeleton className="h-5 w-4/5" />
-            </div>
-          </section>
-          <section>
-            <Skeleton className="mx-auto mb-8 h-8 w-56" />
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }, (_, index) => (
-                <Skeleton key={index} className="h-48 rounded-2xl" />
-              ))}
-            </div>
-          </section>
-        </div>
-      </main>
-    )
-  }
+
+  if (isPending) return <AboutSkeleton />
 
   const introduction = sections.find(
     ({ key }) => key === ABOUT_SECTION_KEYS.INTRODUCTION
@@ -95,342 +63,323 @@ const Aboutpage = () => {
   const coreValues = sections.find(
     ({ key }) => key === ABOUT_SECTION_KEYS.CORE_VALUES
   )
-  const Mission_Vision = sections.find(
+  const missionVision = sections.find(
     ({ key }) => key === ABOUT_SECTION_KEYS.MISSION_VISION
   )
   const whyChooseUs = sections.find(
     ({ key }) => key === ABOUT_SECTION_KEYS.WHY_CHOOSE_US
   )
 
+  const missionItems = missionVision?.items ?? []
+  const missionIcons = [Target, Eye]
+
   return (
-    <>
-      <main className="relative min-h-screen overflow-hidden bg-background">
-        <div className="pointer-events-none absolute top-40 left-0 z-0 h-80 w-80 rounded-full bg-primary/30 blur-[120px]" />
-        <div className="pointer-events-none absolute top-40 right-0 z-0 h-80 w-80 rounded-full bg-primary/30 blur-[120px]" />
+    <div className="pb-4">
+      {/* Intro */}
+      <section className="wrap pt-8 sm:pt-12">
+        <div className="relative isolate animate-rise overflow-hidden rounded-[1.75rem] bg-paper px-6 py-10 sm:rounded-[2.25rem] sm:px-10 sm:py-14 lg:px-16">
+          <div
+            aria-hidden="true"
+            className="bg-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_top_right,black_10%,transparent_70%)] opacity-60"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-16 -z-10 size-96 rounded-full bg-primary/10 blur-[110px]"
+          />
 
-        <motion.section
-          variants={sectionVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, amount: 0.2 }}
-          className="relative overflow-hidden px-6 py-20 text-foreground sm:px-10 lg:pt-32 lg:pb-20"
-        >
-          <div className="mx-auto max-w-7xl">
-            <div className="max-w-4xl pl-16">
-              <span className="inline-flex rounded-full border border-border bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
-                {introduction?.content.badge}
+          <div className="max-w-3xl">
+            <span className="eyebrow">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              {introduction?.content.badge || "About "}
+            </span>
+
+            <h1 className="mt-4 text-[2.1rem] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[3.4rem]">
+              {introduction?.content.heading || "Technology That"}
+              <span className="block text-primary">
+                {introduction?.content.highlightedHeading ||
+                  "Moves You Forward"}
               </span>
+            </h1>
 
-              <h1 className="mt-6 text-4xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-5xl">
-                {introduction?.content.heading}
-                <span className="block text-primary">
-                  {introduction?.content.highlightedHeading}
-                </span>
-              </h1>
+            <p className="mt-5 max-w-2xl text-[15px] leading-7 text-muted-foreground sm:text-base">
+              {introduction?.content.description ||
+                "Discover technology designed to make everyday life easier, more productive, and more connected. At Tech Haven, we bring carefully selected products and helpful service together in one place."}
+            </p>
 
-              <p className="mt-6 max-w-4xl text-justify text-base leading-8 text-primary sm:text-lg">
-                {introduction?.content.description}
-              </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                to="/products"
+                className="group inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground"
+              >
+                Browse products
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex h-12 items-center rounded-full border border-border bg-card px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+              >
+                Contact us
+              </Link>
             </div>
           </div>
-        </motion.section>
-        <section className="px-6 py-16 sm:px-10 lg:py-10">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, amount: 0.1 }}
-              transition={{ duration: 0.7 }}
-              className="relative"
-            >
-              <div className="flex min-h-80 items-center justify-center overflow-hidden rounded-3xl bg-linear-to-br from-muted via-background to-secondary p-8 sm:min-h-105">
-                <motion.div
-                  animate={{ y: [0, -12, 0] }}
-                  transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="max-w-sm text-center"
-                >
-                  <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-primary text-primary-foreground shadow-xl">
-                    <Zap className="h-12 w-12" />
-                  </div>
+        </div>
+      </section>
 
-                  <h3 className="mt-6 text-3xl font-bold text-foreground">
-                    Tech Haven
-                  </h3>
+      {/* Who we are */}
+      <section className="wrap mt-16 sm:mt-20">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="relative animate-fade-in">
+            <div className="relative isolate flex min-h-80 flex-col justify-between overflow-hidden rounded-[1.75rem] bg-ink p-7 text-white sm:min-h-[26rem] sm:p-10">
+              <div
+                aria-hidden="true"
+                className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)] opacity-40"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -bottom-20 size-72 rounded-full bg-primary/40 blur-[90px]"
+              />
 
-                  <p className="mt-3 leading-7 text-muted-foreground">
-                    Discover technology. Find your possibilities.
-                  </p>
-                </motion.div>
-              </div>
-
-              <div className="absolute right-4 -bottom-6 rounded-2xl border border-border bg-card p-4 shadow-lg sm:right-8 sm:p-5">
-                <p className="text-sm font-medium text-muted-foreground">
-                  Our Commitment
-                </p>
-
-                <p className="mt-1 font-bold text-foreground">
-                  Quality. Trust. Innovation.
-                </p>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, amount: 0.1 }}
-              transition={{ duration: 0.7 }}
-              className="pt-4 lg:pt-0"
-            >
-              <span className="text-sm font-semibold tracking-widest text-primary uppercase">
-                {whoWeAre?.content.badge}
+              <span className="relative inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/80">
+                <ShieldCheck
+                  className="size-3.5 text-gold"
+                  aria-hidden="true"
+                />
+                Our commitment
               </span>
 
-              <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                {whoWeAre?.content.heading}
-                <span className="block text-primary">
-                  {whoWeAre?.content.highlightedHeading}
-                </span>
-              </h2>
+              <div className="relative my-8">
+                <div className="flex size-16 items-center justify-center rounded-2xl bg-white/10 text-gold backdrop-blur-sm">
+                  <Zap className="size-8" aria-hidden="true" />
+                </div>
+                <p className="mt-6 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+                  Tech Haven
+                </p>
+                <p className="mt-2 max-w-xs text-[15px] leading-relaxed text-white/65">
+                  Discover technology. Find your possibilities.
+                </p>
+              </div>
 
-              <p className="mt-6 leading-8 text-muted-foreground">
-                {whoWeAre?.content.description}
-              </p>
+              <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/55">
+                <span>Quality</span>
+                <span
+                  aria-hidden="true"
+                  className="size-1 rounded-full bg-white/25"
+                />
+                <span>Trust</span>
+                <span
+                  aria-hidden="true"
+                  className="size-1 rounded-full bg-white/25"
+                />
+                <span>Innovation</span>
+              </div>
+            </div>
+          </div>
 
-              <p className="mt-4 leading-8 text-muted-foreground">
-                {whoWeAre?.content.secondaryDescription}
-              </p>
-              <div className="mt-7 space-y-4">
+          <div className="animate-rise" style={{ animationDelay: "80ms" }}>
+            <p className="eyebrow">{whoWeAre?.content.badge || "Who we are"}</p>
+            <h2 className="mt-3 text-[1.85rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-balance sm:text-4xl">
+              {whoWeAre?.content.heading || "Your Trusted"}
+              <span className="block text-primary">
+                {whoWeAre?.content.highlightedHeading || "Technology Partner"}
+              </span>
+            </h2>
+
+            <p className="mt-5 text-[15px] leading-7 text-muted-foreground">
+              {whoWeAre?.content.description ||
+                "Tech Haven is an online destination for practical, reliable technology. Our customers explore products that suit their needs and make confident purchasing decisions."}
+            </p>
+            <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+              {whoWeAre?.content.secondaryDescription ||
+                "Our team focuses on product quality, clear information, and responsive customer support throughout the shopping experience."}
+            </p>
+
+            {(whoWeAre?.items?.length ?? 0) > 0 && (
+              <ul className="mt-7 grid gap-3 sm:grid-cols-2">
                 {whoWeAre?.items.map((item) => (
-                  <div
+                  <li
                     key={item.content.title}
-                    className="flex items-center gap-3"
+                    className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium text-foreground/85"
                   >
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
-
-                    <span className="text-sm font-medium text-foreground sm:text-base">
-                      {item.content.title}
-                    </span>
-                  </div>
+                    <CheckCircle2
+                      className="size-5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    {item.content.title}
+                  </li>
                 ))}
-              </div>
-            </motion.div>
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Mission & vision */}
+      {missionItems.length > 0 && (
+        <section className="wrap mt-16 sm:mt-24">
+          <div className="mb-8 max-w-2xl sm:mb-10">
+            <p className="eyebrow">Our purpose</p>
+            <h2 className="mt-2.5 text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-balance sm:text-4xl">
+              Our mission &amp; vision
+            </h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+              Everything we do is guided by our commitment to making technology
+              easier to discover and understand.
+            </p>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {missionItems.map((item, index) => {
+              const Icon = missionIcons[index] ?? Target
+              return (
+                <article
+                  key={item.content.title}
+                  className="surface-card animate-rise p-7 sm:p-9"
+                  style={{ animationDelay: `${index * 80}ms` }}
+                >
+                  <span className="flex size-13 items-center justify-center rounded-2xl bg-primary/8 text-primary">
+                    <Icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-5 font-display text-2xl font-bold tracking-tight">
+                    {item.content.title}
+                  </h3>
+                  <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+                    {item.content.description}
+                  </p>
+                </article>
+              )
+            })}
           </div>
         </section>
-        <section className="bg-muted px-6 py-16 sm:px-10 lg:py-20">
-          <motion.div
-            variants={sectionVariants}
-            initial="hidden"
-            whileInView={"visible"}
-            viewport={{ once: false, amount: 0.2 }}
-            className="mx-auto max-w-7xl"
-          >
-            <div className="mb-12 text-center">
-              <span className="text-sm font-semibold tracking-widest text-primary uppercase">
-                Our Purpose
-              </span>
+      )}
 
-              <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">
-                <Typewriter text="Our Mission & Vision" />
+      {/* Core values */}
+      {(coreValues?.items?.length ?? 0) > 0 && (
+        <section className="mt-16 border-y border-border bg-muted/50 py-16 sm:mt-24 sm:py-20">
+          <div className="wrap">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+              <p className="eyebrow justify-center">What we believe</p>
+              <h2 className="mt-2.5 text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.025em] sm:text-4xl">
+                Our core values
               </h2>
-
-              <p className="mx-auto mt-4 max-w-2xl leading-7 text-muted-foreground">
-                Everything we do is guided by our commitment to making
-                technology easier to discover and understand.
-              </p>
-            </div>
-
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView={"visible"}
-              viewport={{ once: false, amount: 0.1 }}
-              className="grid gap-6 md:grid-cols-2"
-            >
-              <motion.div variants={itemVariants} whileHover={{ x: -20 }}>
-                <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md">
-                  <CardContent className="p-7 sm:p-9">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-secondary text-primary">
-                      <Target className="h-7 w-7" />
-                    </div>
-
-                    <h3 className="mt-6 text-2xl font-bold text-foreground">
-                      {Mission_Vision?.items[0].content.title}
-                    </h3>
-
-                    <p className="mt-4 leading-8 text-muted-foreground">
-                      {Mission_Vision?.items[0].content.description}
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div variants={itemVariants} whileHover={{ x: 20 }}>
-                <Card className="rounded-2xl border-border shadow-sm transition-shadow hover:shadow-md">
-                  <CardContent className="p-7 sm:p-9">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-secondary text-primary">
-                      <Eye className="h-7 w-7" />
-                    </div>
-
-                    <h3 className="mt-6 text-2xl font-bold text-foreground">
-                      {Mission_Vision?.items[1].content.title}
-                    </h3>
-
-                    <p className="mt-4 leading-8 text-muted-foreground">
-                      {Mission_Vision?.items[1].content.description}
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </motion.div>
-          </motion.div>
-        </section>
-        <section className="px-6 py-16 sm:px-10 lg:py-24">
-          <div className="mx-auto max-w-7xl">
-            <motion.div
-              variants={sectionVariants}
-              initial="hidden"
-              whileInView={"visible"}
-              viewport={{ once: false, amount: 0.1 }}
-              className="mx-auto mb-12 max-w-2xl text-center"
-            >
-              <span className="text-sm font-semibold tracking-widest text-primary uppercase">
-                What We Believe
-              </span>
-
-              <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">
-                Our Core Values
-              </h2>
-
-              <p className="mt-4 leading-7 text-muted-foreground">
+              <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
                 The principles that guide how we serve our customers and develop
                 our platform.
               </p>
-            </motion.div>
+            </div>
 
-            <motion.div
-              variants={sectionVariants}
-              initial="hidden"
-              whileInView={"visible"}
-              viewport={{ once: false, amount: 0.1 }}
-              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-            >
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {coreValues?.items.map((value, index) => {
                 const Icon = coreValueIcons[index] ?? ShieldCheck
-
                 return (
-                  <Card
+                  <article
                     key={value.content.title}
-                    className="group rounded-2xl border-border transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
+                    className="surface-card animate-rise p-6 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-[0_24px_44px_-32px_rgba(52,36,24,0.4)]"
+                    style={{ animationDelay: `${index * 70}ms` }}
                   >
-                    <CardContent className="p-6">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                        <Icon className="h-6 w-6" />
-                      </div>
-
-                      <h3 className="mt-5 text-lg font-bold text-foreground">
-                        {value.content.title}
-                      </h3>
-
-                      <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                        {value.content.description}
-                      </p>
-                    </CardContent>
-                  </Card>
+                    <span className="flex size-12 items-center justify-center rounded-xl bg-ink text-gold">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-5 text-lg font-bold tracking-tight">
+                      {value.content.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
+                      {value.content.description}
+                    </p>
+                  </article>
                 )
               })}
-            </motion.div>
+            </div>
           </div>
         </section>
-        <section className="bg-muted px-6 py-16 sm:px-10 lg:py-24">
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView={"visible"}
-            viewport={{ once: false, amount: 0.1 }}
-            className="mx-auto max-w-7xl"
-          >
-            <div className="mb-12 text-center">
-              <span className="text-sm font-semibold tracking-widest text-primary uppercase">
-                The Tech Haven Difference
-              </span>
+      )}
 
-              <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">
-                Why Choose Us?
+      {/* Why choose us */}
+      {(whyChooseUs?.items?.length ?? 0) > 0 && (
+        <section className="wrap mt-16 sm:mt-24">
+          <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-ink px-6 py-12 text-white sm:rounded-[2.25rem] sm:px-10 sm:py-16">
+            <div
+              aria-hidden="true"
+              className="bg-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_bottom_left,black,transparent_75%)] opacity-40"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 right-0 -z-10 size-80 rounded-full bg-primary/45 blur-[100px]"
+            />
+
+            <div className="mb-10 max-w-2xl">
+              <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] text-gold uppercase">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                The Tech Haven difference
+              </p>
+              <h2 className="mt-3 text-[1.85rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-balance sm:text-4xl">
+                Why choose us?
               </h2>
-
-              <p className="mx-auto mt-4 max-w-2xl leading-7 text-muted-foreground">
+              <p className="mt-3 text-[15px] leading-7 text-white/65">
                 We focus on the details that help make your technology shopping
                 experience more convenient.
               </p>
             </div>
 
-            <motion.div
-              variants={sectionVariants}
-              initial="hidden"
-              whileInView={"visible"}
-              viewport={{ once: false, amount: 0.1 }}
-              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-            >
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {whyChooseUs?.items.map((benefit, index) => {
                 const Icon = whyChooseUsIcons[index] ?? ShieldCheck
-
                 return (
                   <div
                     key={benefit.content.title}
-                    className="rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    className="rounded-2xl border border-white/10 bg-white/[0.05] p-6"
                   >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-primary">
-                      <Icon className="h-6 w-6" />
-                    </div>
-
-                    <h3 className="mt-5 text-lg font-bold text-foreground">
+                    <span className="flex size-12 items-center justify-center rounded-xl bg-white/10 text-gold">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-5 text-base font-bold">
                       {benefit.content.title}
                     </h3>
-
-                    <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                    <p className="mt-2 text-sm leading-6 text-white/60">
                       {benefit.content.description}
                     </p>
                   </div>
                 )
               })}
-            </motion.div>
-          </motion.div>
-        </section>
-        <section className="px-6 py-16 sm:px-10 lg:py-20">
-          <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-primary px-6 py-12 text-center text-primary-foreground sm:px-12 sm:py-16">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Let's Find Your Next Favorite Tech
-            </h2>
-
-            <p className="mx-auto mt-4 max-w-2xl leading-7 text-primary-foreground/80">
-              Explore our product collection or contact our team if you need
-              help finding the right technology for your needs.
-            </p>
-
-            <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Button
-                size="lg"
-                className="bg-background text-foreground hover:bg-accent"
-              >
-                <Link to="/products">Browse Products</Link>
-              </Button>
-
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary"
-              >
-                <Link to="/contact">Get in Touch</Link>
-              </Button>
             </div>
           </div>
         </section>
-      </main>
-    </>
+      )}
+
+      {/* CTA */}
+      <section className="wrap mt-16 sm:mt-20">
+        <div className="surface-card flex flex-col items-center gap-6 p-8 text-center sm:p-12">
+          <span className="eyebrow">Ready when you are</span>
+          <h2 className="max-w-2xl text-[1.75rem] leading-[1.12] font-extrabold tracking-[-0.025em] text-balance sm:text-4xl">
+            Let's find your next favourite tech.
+          </h2>
+          <p className="max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+            Explore our product collection or contact our team if you need help
+            finding the right technology for your needs.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              to="/products"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90"
+            >
+              Browse products
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
+              to="/contact"
+              className="inline-flex h-12 items-center rounded-full border border-border bg-card px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              Get in touch
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
   )
 }
 
