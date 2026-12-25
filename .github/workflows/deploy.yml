@@ -1,0 +1,70 @@
+
+name: TechHeaven CI/CD
+
+on:
+  push:
+    branches:
+      - whn
+
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Project
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          VITE_AI_ASSISTANT_API_URL: ${{ secrets.VITE_AI_ASSISTANT_API_URL }}
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          ssh-keyscan -T 15 -t ed25519,rsa \
+            "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Prepare EC2 Directory
+        run: |
+          ssh "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
+            "mkdir -p ~/techheaven-dist"
+
+      - name: Upload Build Files
+        run: |
+          scp -r dist/. \
+            "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:~/techheaven-dist/"
+
+      - name: Deploy to Nginx
+        run: |
+          ssh "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
+            "sudo mkdir -p /var/www/intern-project &&
+             sudo find /var/www/intern-project -mindepth 1 -delete &&
+             sudo cp -a ~/techheaven-dist/. /var/www/intern-project/ &&
+             rm -rf ~/techheaven-dist"
+
+      - name: Deployment Completed
+        run: echo "TechHeaven deployed successfully!"
