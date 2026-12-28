@@ -1,5 +1,5 @@
 
-name: TechHeaven CI/CD
+name: Internship CI/CD
 
 on:
   push:
