@@ -11,10 +11,11 @@ import {
 import { FaXTwitter } from "react-icons/fa6"
 import {
   ArrowRight,
+  BadgeCheck,
+  CpuAi,
   Mail,
   MapPin,
   Phone,
-  Sparkles,
   type LucideIcon,
 } from "lucide-react"
 
@@ -190,11 +191,11 @@ const Footer = () => {
 
           <p className="mt-5 max-w-sm text-sm leading-7 text-white/60">
             {description?.content.description ||
-              "Tech Haven brings you carefully selected products, helpful customer support, and a convenient online shopping experience."}
+              "We brings you carefully selected products, helpful customer support, and a convenient online shopping experience."}
           </p>
 
           <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/70">
-            <Sparkles className="size-3.5 text-gold" aria-hidden="true" />
+            <BadgeCheck className="size-3.5 text-gold" aria-hidden="true" />
             Curated tech, fashion, beauty &amp; home
           </p>
         </div>
@@ -234,7 +235,7 @@ const Footer = () => {
             onClick={() => setAssistantOpen(true)}
             className="group mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/10"
           >
-            <Sparkles className="size-3.5 text-gold" aria-hidden="true" />
+            <CpuAi className="size-3.5 text-gold" aria-hidden="true" />
             Ask the AI assistant
             <ArrowRight
               className="size-3.5 transition-transform group-hover:translate-x-0.5"

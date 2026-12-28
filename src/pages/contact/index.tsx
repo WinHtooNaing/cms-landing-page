@@ -94,8 +94,7 @@ const Contactpage = () => {
 
           <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
             Have a question about our products or need help with an order? Our
-            team at Tech Haven is here to help you find the right technology for
-            your needs.
+            team is here to help you find the right technology for your needs.
           </p>
         </motion.div>
 
@@ -146,7 +145,7 @@ const Contactpage = () => {
               <div className="mt-10 border-t border-border pt-6">
                 <p className="text-sm leading-6 text-muted-foreground">
                   Your satisfaction matters to us. Let us know how we can make
-                  your Tech Haven experience better.
+                  your experience better.
                 </p>
               </div>
             </motion.div>

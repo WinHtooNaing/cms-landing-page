@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronRight,
+  CpuAi,
   Heart,
   LayoutGrid,
   LogIn,
@@ -16,7 +17,6 @@ import {
   ShieldCheck,
   ShoppingBag,
   ShoppingCart,
-  Sparkles,
   Tag,
   Truck,
   User,
@@ -78,7 +78,10 @@ function AnnouncementBar() {
     <div className="bg-ink text-white">
       <div className="wrap flex h-9 items-center justify-between gap-3 text-xs">
         <p className="flex min-w-0 items-center gap-1.5 text-white/75">
-          <Truck className="size-3.5 shrink-0 text-white/60" aria-hidden="true" />
+          <Truck
+            className="size-3.5 shrink-0 text-white/60"
+            aria-hidden="true"
+          />
           <span className="truncate">
             <span className="sm:hidden">Nationwide delivery</span>
             <span className="hidden sm:inline">
@@ -97,7 +100,7 @@ function AnnouncementBar() {
           onClick={() => setAssistantOpen(true)}
           className="group inline-flex shrink-0 items-center gap-1.5 font-medium text-white transition-colors hover:text-white/80"
         >
-          <Sparkles className="size-3.5 text-gold" aria-hidden="true" />
+          <CpuAi className="size-3.5 text-gold" aria-hidden="true" />
           <span className="hidden sm:inline">Need help choosing?</span>
           <span className="sm:hidden">Ask AI</span>
           <span className="hidden sm:inline">Ask our AI assistant</span>
@@ -138,7 +141,7 @@ function SearchDialog({
   }
 
   const quickLinks = [
-    { label: "New arrivals", path: "/products", icon: Sparkles },
+    { label: "New arrivals", path: "/products", icon: CpuAi },
     { label: "On sale", path: "/products?hasDiscount=true", icon: Tag },
     ...categories.slice(0, 4).map((category) => ({
       label: category.name,
@@ -155,7 +158,7 @@ function SearchDialog({
       >
         <DialogTitle className="sr-only">Search products</DialogTitle>
         <DialogDescription className="sr-only">
-          Search the Tech Haven catalogue by product name, brand or category.
+          Search by product name, brand or category.
         </DialogDescription>
 
         <form
@@ -240,7 +243,7 @@ const Navbar = () => {
     (section) => section.key === SITE_SETTING_SECTION_KEYS.HEADER
   )
   const logoUrl = headerSection?.imageUrl || logo
-  const logoAlt = headerSection?.content.alt || "Tech Haven"
+  const logoAlt = headerSection?.content.alt || "logo alt"
 
   const { data: cartItems } = useQuery({
     queryKey: ["addToCart"],
@@ -310,7 +313,11 @@ const Navbar = () => {
             className="hidden items-center gap-0.5 lg:flex"
           >
             {navLinks.map((link) => (
-              <NavLink key={link.path} to={link.path} className={desktopLinkClass}>
+              <NavLink
+                key={link.path}
+                to={link.path}
+                className={desktopLinkClass}
+              >
                 {link.name}
               </NavLink>
             ))}
@@ -376,7 +383,9 @@ const Navbar = () => {
               className="mr-1 hidden h-10 w-56 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground xl:flex 2xl:w-64"
             >
               <Search className="size-4 shrink-0" aria-hidden="true" />
-              <span className="flex-1 text-left whitespace-nowrap">Search products</span>
+              <span className="flex-1 text-left whitespace-nowrap">
+                Search products
+              </span>
               <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] font-medium text-muted-foreground">
                 ⌘K
               </kbd>
@@ -522,19 +531,19 @@ const Navbar = () => {
               onClick={() => setIsMobileOpen(false)}
               className="inline-flex"
             >
-               {isLogoPending ? (
-                 <span
-                   aria-hidden="true"
-                   className="block h-9 w-[140px] animate-pulse rounded-md bg-muted"
-                 />
-               ) : (
-                 <img
-                   src={logoUrl}
-                   alt={logoAlt}
-                   width={140}
-                   className="h-9 w-auto object-contain"
-                 />
-               )}
+              {isLogoPending ? (
+                <span
+                  aria-hidden="true"
+                  className="block h-9 w-[140px] animate-pulse rounded-md bg-muted"
+                />
+              ) : (
+                <img
+                  src={logoUrl}
+                  alt={logoAlt}
+                  width={140}
+                  className="h-9 w-auto object-contain"
+                />
+              )}
             </Link>
           </div>
 
@@ -583,7 +592,10 @@ const Navbar = () => {
                   }
                 >
                   {link.name}
-                  <ChevronRight className="size-4 opacity-50" aria-hidden="true" />
+                  <ChevronRight
+                    className="size-4 opacity-50"
+                    aria-hidden="true"
+                  />
                 </NavLink>
               ))}
             </nav>
@@ -619,7 +631,9 @@ const Navbar = () => {
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{user.name}</p>
+                    <p className="truncate text-sm font-semibold">
+                      {user.name}
+                    </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {user.email}
                     </p>
@@ -692,7 +706,7 @@ const Navbar = () => {
               }}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink-soft"
             >
-              <Sparkles className="size-4 text-gold" aria-hidden="true" />
+              <CpuAi className="size-4 text-gold" aria-hidden="true" />
               Ask the AI shopping assistant
             </button>
           </div>

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowRight, Sparkles, Tag } from "lucide-react"
+import { ArrowRight, CpuAi, Tag } from "lucide-react"
 
 import { getAllProducts } from "@/pages/products/api/products"
 import { getDiscountPercent } from "@/lib/format"
@@ -12,8 +12,17 @@ const PromoBanner = () => {
   const { data } = useQuery({
     queryKey: ["home-discounted-products"],
     queryFn: async () =>
-      (await getAllProducts(1, 24, "desc", undefined, undefined, undefined, true))
-        .data,
+      (
+        await getAllProducts(
+          1,
+          24,
+          "desc",
+          undefined,
+          undefined,
+          undefined,
+          true
+        )
+      ).data,
   })
 
   const discounted = data?.items ?? []
@@ -29,7 +38,7 @@ const PromoBanner = () => {
         <div className="relative isolate flex min-h-[280px] flex-col justify-between gap-8 overflow-hidden rounded-[1.75rem] bg-ink p-7 text-white sm:p-10">
           <div
             aria-hidden="true"
-            className="bg-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_left,black,transparent_75%)]"
+            className="bg-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_left,black,transparent_75%)] opacity-40"
           />
           <div
             aria-hidden="true"
@@ -50,8 +59,7 @@ const PromoBanner = () => {
             <h2 className="mt-4 text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] sm:text-[2.5rem]">
               {maxDiscount > 0 ? (
                 <>
-                  Up to{" "}
-                  <span className="text-sale">{maxDiscount}% off</span>{" "}
+                  Up to <span className="text-sale">{maxDiscount}% off</span>{" "}
                   selected favourites
                 </>
               ) : (
@@ -81,7 +89,7 @@ const PromoBanner = () => {
         <div className="surface-card relative isolate flex min-h-[280px] flex-col justify-between gap-8 overflow-hidden p-7 sm:p-9">
           <div
             aria-hidden="true"
-            className="bg-dots pointer-events-none absolute inset-0 -z-10 opacity-50 [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]"
+            className="bg-dots pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)] opacity-50"
           />
           <div
             aria-hidden="true"
@@ -90,7 +98,7 @@ const PromoBanner = () => {
 
           <div className="relative max-w-sm">
             <span className="eyebrow">
-              <Sparkles className="size-3.5" aria-hidden="true" />
+              <CpuAi className="size-3.5" aria-hidden="true" />
               Shopping made personal
             </span>
             <h2 className="mt-4 text-[1.7rem] leading-[1.12] font-extrabold tracking-[-0.025em] sm:text-[2rem]">
@@ -107,7 +115,7 @@ const PromoBanner = () => {
             onClick={() => setAssistantOpen(true)}
             className="group relative inline-flex h-12 w-fit items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white shadow-sm shadow-ink/20 transition-all hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground"
           >
-            <Sparkles className="size-4 text-gold" aria-hidden="true" />
+            <CpuAi className="size-4 text-gold" aria-hidden="true" />
             Ask the assistant
             <ArrowRight
               className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"

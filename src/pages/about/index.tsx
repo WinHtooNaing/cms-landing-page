@@ -8,11 +8,11 @@ import {
   Headphones,
   Lightbulb,
   ShieldCheck,
-  Sparkles,
   Target,
   Truck,
   Users,
   Zap,
+  CpuAi,
 } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
@@ -89,7 +89,7 @@ const Aboutpage = () => {
 
           <div className="max-w-3xl">
             <span className="eyebrow">
-              <Sparkles className="size-3.5" aria-hidden="true" />
+              <CpuAi className="size-3.5" aria-hidden="true" />
               {introduction?.content.badge || "About "}
             </span>
 
@@ -311,7 +311,7 @@ const Aboutpage = () => {
 
             <div className="mb-10 max-w-2xl">
               <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] text-gold uppercase">
-                <Sparkles className="size-3.5" aria-hidden="true" />
+                <CpuAi className="size-3.5" aria-hidden="true" />
                 The Tech Haven difference
               </p>
               <h2 className="mt-3 text-[1.85rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-balance sm:text-4xl">

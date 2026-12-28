@@ -14,7 +14,7 @@ import BrandStrip from "./components/BrandStrip"
 
 const HomeSkeleton = () => (
   <div className="wrap space-y-6 pt-4 sm:pt-6" aria-label="Loading storefront">
-    <Skeleton className="h-[600px] w-full rounded-[1.75rem] sm:rounded-[2.25rem] lg:h-[640px]" />
+    <Skeleton className="h-[600px] w-full rounded-[1.75rem] sm:rounded-[2.25rem] md:h-[520px]" />
     <div className="grid grid-cols-1 gap-1 overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: 4 }, (_, index) => (
         <div key={index} className="flex items-center gap-3.5 bg-card p-5">

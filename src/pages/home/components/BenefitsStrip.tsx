@@ -1,4 +1,4 @@
-import { BadgeCheck, ShieldCheck, Sparkles, Truck } from "lucide-react"
+import { BadgeCheck, CpuAi, ShieldCheck, Truck } from "lucide-react"
 import { useUiStore } from "@/store/ui-store"
 
 const benefits = [
@@ -48,7 +48,7 @@ const BenefitsStrip = () => {
           className="group flex items-center gap-3.5 bg-card p-4 text-left transition-colors hover:bg-primary/[0.04] sm:p-5"
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink text-gold">
-            <Sparkles className="size-5" aria-hidden="true" />
+            <CpuAi className="size-5" aria-hidden="true" />
           </span>
           <span className="min-w-0">
             <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">

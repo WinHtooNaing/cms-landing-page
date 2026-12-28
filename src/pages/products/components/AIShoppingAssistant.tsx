@@ -1,10 +1,15 @@
 import { useState, type FormEvent } from "react"
-import { Bot, LoaderCircle, Send, ShoppingCart, Sparkles } from "lucide-react"
+import { Bot, CpuAi, LoaderCircle, Send, ShoppingCart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import type { Product } from "@/types/product"
 import { useQueryClient } from "@tanstack/react-query"
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom"
 import { toast } from "sonner"
 import { useAuthStore } from "@/store/user-store"
 import { createAddToCart } from "@/pages/cart/api/addToCart"
@@ -263,7 +268,7 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
     <section className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
       <header className="flex items-center gap-3 border-b border-border p-4">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <Sparkles className="size-5" />
+          <CpuAi className="size-5" />
         </div>
         <div className="min-w-0">
           <h2 className="font-bold text-foreground">AI Shopping Assistant</h2>
@@ -292,7 +297,7 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
                 size="sm"
                 disabled={isSending}
                 onClick={() => void sendQuestion(suggestedQuestion)}
-                className="h-auto justify-start whitespace-normal rounded-xl py-2 text-left"
+                className="h-auto justify-start rounded-xl py-2 text-left whitespace-normal"
               >
                 {suggestedQuestion}
               </Button>
@@ -311,7 +316,7 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
                     <Bot className="mt-2 size-4 shrink-0 text-primary" />
                   )}
                   <p
-                    className={`max-w-[90%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm leading-6 ${
+                    className={`max-w-[90%] rounded-xl px-3 py-2 text-sm leading-6 whitespace-pre-wrap ${
                       message.role === "user"
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted text-foreground"
@@ -409,11 +414,7 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
             className="size-12 shrink-0"
             aria-label="Send question"
           >
-            {isSending ? (
-              <LoaderCircle className="animate-spin" />
-            ) : (
-              <Send />
-            )}
+            {isSending ? <LoaderCircle className="animate-spin" /> : <Send />}
           </Button>
         </form>
         <p className="mt-2 text-xs text-muted-foreground">
@@ -427,12 +428,7 @@ const AssistantConversation = ({ userId }: { userId: string | null }) => {
 const AIShoppingAssistant = () => {
   const userId = useAuthStore((state) => state.user?.id ?? null)
 
-  return (
-    <AssistantConversation
-      key={userId ?? "guest"}
-      userId={userId}
-    />
-  )
+  return <AssistantConversation key={userId ?? "guest"} userId={userId} />
 }
 
 export default AIShoppingAssistant

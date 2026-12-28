@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react"
+import { CpuAi } from "lucide-react"
 import {
   Sheet,
   SheetContent,
@@ -22,7 +22,7 @@ const AIShoppingAssistantDrawer = () => {
         className="group fixed right-4 bottom-4 z-40 flex size-14 items-center justify-center rounded-full bg-ink p-0 text-white shadow-2xl shadow-ink/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground sm:right-6 sm:bottom-6 sm:h-14 sm:w-auto sm:justify-start sm:gap-2.5 sm:pr-5 sm:pl-2"
       >
         <span className="relative flex size-10 items-center justify-center rounded-full bg-white/10">
-          <Sparkles className="size-5 text-gold" aria-hidden="true" />
+          <CpuAi className="size-5 text-gold" aria-hidden="true" />
           <span
             className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-400 ring-2 ring-ink transition-colors group-hover:ring-primary"
             aria-hidden="true"

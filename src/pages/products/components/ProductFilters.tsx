@@ -1,25 +1,24 @@
-import { useState } from "react"
-import { Check, ChevronDown, RotateCcw } from "lucide-react"
+import { useState, type ReactNode } from "react"
+import { Check, ChevronDown, Tag } from "lucide-react"
 
-import { Checkbox } from "@/components/ui/checkbox"
-import { Label } from "@/components/ui/label"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import type { getBrandProps } from "@/pages/home/api/brand"
 import type { getCategoryProps } from "../api/categories"
 
 type ProductFiltersProps = {
-  /** Ensures checkbox ids stay unique when the panel is rendered twice. */
-  idPrefix: string
   categories: getCategoryProps[]
   brands: getBrandProps[]
   categoryId?: string
   brandId?: string
   hasDiscount: boolean
-  activeCount: number
   onSelectCategory: (id: string | null) => void
   onSelectBrand: (id: string | null) => void
   onToggleDiscount: (checked: boolean) => void
-  onClear: () => void
 }
 
 type OptionButtonProps = {
@@ -45,74 +44,63 @@ const OptionButton = ({ active, label, onClick }: OptionButtonProps) => (
   </button>
 )
 
-type FilterSectionProps = {
-  id: string
-  title: string
-  summary?: string
-  expanded: boolean
-  onToggle: () => void
-  children: React.ReactNode
+type FilterDropdownProps = {
+  label: string
+  selectedLabel?: string
+  active: boolean
+  children: ReactNode
 }
 
-const FilterSection = ({
-  id,
-  title,
-  summary,
-  expanded,
-  onToggle,
+const FilterDropdown = ({
+  label,
+  selectedLabel,
+  active,
   children,
-}: FilterSectionProps) => (
-  <section className="border-b border-border last:border-b-0">
-    <h3>
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={id}
-        onClick={onToggle}
-        className="flex w-full items-center justify-between gap-3 px-3 py-3.5 text-left"
-      >
-        <span className="text-sm font-semibold text-foreground">{title}</span>
-        <span className="flex min-w-0 items-center gap-2">
-          {summary && (
-            <span className="max-w-40 truncate text-xs font-medium text-primary">
-              {summary}
+}: FilterDropdownProps) => (
+  <Popover>
+    <PopoverTrigger
+      render={
+        <button
+          type="button"
+          aria-label={`${label}${selectedLabel ? `: ${selectedLabel}` : ""}`}
+          className={cn(
+            "inline-flex h-10 max-w-full items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors",
+            active
+              ? "border-primary/30 bg-primary/8 text-primary"
+              : "border-border bg-card text-foreground hover:border-primary/40 hover:text-primary"
+          )}
+        >
+          <span className="shrink-0">{label}</span>
+          {selectedLabel && (
+            <span className="max-w-28 truncate text-xs font-medium">
+              {selectedLabel}
             </span>
           )}
-          <ChevronDown
-            className={cn(
-              "size-4 shrink-0 text-muted-foreground transition-transform",
-              expanded && "rotate-180"
-            )}
-            aria-hidden="true"
-          />
-        </span>
-      </button>
-    </h3>
-    <div id={id} hidden={!expanded} className="px-1 pb-3">
+          <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
+        </button>
+      }
+    />
+    <PopoverContent
+      align="start"
+      sideOffset={8}
+      className="w-[min(90vw,280px)] rounded-2xl border border-border bg-card p-2 shadow-xl"
+    >
       {children}
-    </div>
-  </section>
+    </PopoverContent>
+  </Popover>
 )
 
 const ProductFilters = ({
-  idPrefix,
   categories,
   brands,
   categoryId,
   brandId,
   hasDiscount,
-  activeCount,
   onSelectCategory,
   onSelectBrand,
   onToggleDiscount,
-  onClear,
 }: ProductFiltersProps) => {
   const [showAllCategories, setShowAllCategories] = useState(false)
-  const [expandedSections, setExpandedSections] = useState({
-    category: true,
-    brand: false,
-    discount: false,
-  })
   const visibleCategories = showAllCategories
     ? categories
     : categories.slice(0, 8)
@@ -121,47 +109,20 @@ const ProductFilters = ({
   )
   const selectedBrand = brands.find((brand) => String(brand.id) === brandId)
 
-  const toggleSection = (section: keyof typeof expandedSections) => {
-    setExpandedSections((current) => ({
-      ...current,
-      [section]: !current[section],
-    }))
-  }
-
   return (
-    <div>
-      <div className="flex items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-2">
-          <h2 className="font-display text-base font-bold tracking-tight">
-            Filters
-          </h2>
-          {activeCount > 0 && (
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
-              {activeCount}
-            </span>
-          )}
+    <div className="flex flex-wrap items-center gap-2">
+      <FilterDropdown
+        label="Category"
+        selectedLabel={selectedCategory?.name}
+        active={Boolean(categoryId)}
+      >
+        <div className="mb-1 border-b border-border px-3 py-2">
+          <p className="text-xs font-semibold text-muted-foreground">
+            Choose a category
+          </p>
         </div>
-        {activeCount > 0 && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-colors hover:text-primary/75"
-          >
-            <RotateCcw className="size-3.5" aria-hidden="true" />
-            Clear all
-          </button>
-        )}
-      </div>
-
-      <div className="mt-4 overflow-hidden rounded-xl border border-border">
-        <FilterSection
-          id={`${idPrefix}-category`}
-          title="Category"
-          summary={selectedCategory?.name}
-          expanded={expandedSections.category}
-          onToggle={() => toggleSection("category")}
-        >
-          <div className="space-y-1 pt-1">
+        <div className="no-scrollbar max-h-[min(60dvh,360px)] space-y-1 overflow-y-auto">
+          <div className="space-y-1">
             <OptionButton
               active={!categoryId}
               label="All categories"
@@ -202,17 +163,22 @@ const ProductFilters = ({
               </button>
             )}
           </div>
-        </FilterSection>
+        </div>
+      </FilterDropdown>
 
-        {brands.length > 0 && (
-          <FilterSection
-            id={`${idPrefix}-brand`}
-            title="Brand"
-            summary={selectedBrand?.name}
-            expanded={expandedSections.brand}
-            onToggle={() => toggleSection("brand")}
-          >
-            <div className="no-scrollbar max-h-56 space-y-1 overflow-y-auto pt-1">
+      {brands.length > 0 && (
+        <FilterDropdown
+          label="Brand"
+          selectedLabel={selectedBrand?.name}
+          active={Boolean(brandId)}
+        >
+          <div className="mb-1 border-b border-border px-3 py-2">
+            <p className="text-xs font-semibold text-muted-foreground">
+              Choose a brand
+            </p>
+          </div>
+          <div className="no-scrollbar max-h-[min(60dvh,360px)] space-y-1 overflow-y-auto">
+            <div className="space-y-1">
               <OptionButton
                 active={!brandId}
                 label="All brands"
@@ -231,34 +197,27 @@ const ProductFilters = ({
                 />
               ))}
             </div>
-          </FilterSection>
-        )}
-
-        <FilterSection
-          id={`${idPrefix}-discount`}
-          title="Discount"
-          summary={hasDiscount ? "On sale" : undefined}
-          expanded={expandedSections.discount}
-          onToggle={() => toggleSection("discount")}
-        >
-          <div className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-background px-3.5 py-3 transition-colors hover:border-primary/30">
-            <Checkbox
-              id={`${idPrefix}-discount-checkbox`}
-              checked={hasDiscount}
-              onCheckedChange={(checked) => onToggleDiscount(checked === true)}
-            />
-            <Label
-              htmlFor={`${idPrefix}-discount-checkbox`}
-              className="flex-1 cursor-pointer text-sm font-medium text-foreground/85"
-            >
-              Discounted only
-            </Label>
-            <span className="rounded-full bg-sale/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-sale uppercase">
-              Sale
-            </span>
           </div>
-        </FilterSection>
-      </div>
+        </FilterDropdown>
+      )}
+
+      <button
+        type="button"
+        aria-pressed={hasDiscount}
+        onClick={() => onToggleDiscount(!hasDiscount)}
+        className={cn(
+          "inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors",
+          hasDiscount
+            ? "border-sale/30 bg-sale/10 text-sale"
+            : "border-border bg-card text-foreground hover:border-sale/40 hover:text-sale"
+        )}
+      >
+        <Tag className="size-4" aria-hidden="true" />
+        {hasDiscount ? "On sale" : "Discount"}
+        {hasDiscount && (
+          <Check className="size-4" aria-hidden="true" />
+        )}
+      </button>
     </div>
   )
 }
