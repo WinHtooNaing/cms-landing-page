@@ -1,23 +1,25 @@
+import { useRef, useState } from "react"
+import { Link } from "react-router-dom"
+import { useForm } from "@tanstack/react-form"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { AnimatePresence, motion } from "motion/react"
+import axios from "axios"
+import type * as z from "zod"
 import {
-  deleteAddToCart,
-  deleteAddToCartById,
-  getAddToCartItems,
-  updateQuantity,
-  type createAddToCartProps,
-} from "./api/addToCart"
-import { createOrder, type CreateOrderPayload } from "./api/checkout"
-import {
-  submitManualPayment,
-  type ManualPaymentPayload,
-} from "@/api/payments"
+  ArrowLeft,
+  Check,
+  Loader2,
+  Minus,
+  Plus,
+  QrCode,
+  ShieldCheck,
+  ShoppingBag,
+  Trash2,
+  Upload,
+} from "lucide-react"
+import { toast } from "sonner"
+
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   Dialog,
   DialogClose,
@@ -28,36 +30,45 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import { useForm } from "@tanstack/react-form"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { orderCheckoutSchema } from "./types/orderSchema"
-import type * as z from "zod"
-import {
-  ArrowLeft,
-  Check,
-  Minus,
-  Plus,
-  QrCode,
-  ShieldCheck,
-  ShoppingBag,
-  ShoppingCart,
-  Trash,
-} from "lucide-react"
-import { AnimatePresence, motion } from "motion/react"
-import { useRef, useState } from "react"
-
-import { Link } from "react-router-dom"
-import { toast } from "sonner"
-import axios from "axios"
+import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Textarea } from "@/components/ui/textarea"
 import { getPaymentQRSection } from "@/api/cms.qr"
+import {
+  submitManualPayment,
+  type ManualPaymentPayload,
+} from "@/api/payments"
+import { formatPrice } from "@/lib/format"
+import { cn } from "@/lib/utils"
+import { getAddToCartItems, type getAddToCartItemsProps } from "./api/addToCart"
+import {
+  deleteAddToCart,
+  deleteAddToCartById,
+  updateQuantity,
+  type createAddToCartProps,
+} from "./api/addToCart"
+import { createOrder, type CreateOrderPayload } from "./api/checkout"
+import { orderCheckoutSchema } from "./types/orderSchema"
 
-const KpayLogo = "/payments/kpay.png";
-const WavepayLogo = "/payments/WavePay.png";
+const KpayLogo = "/payments/kpay.png"
+const WavepayLogo = "/payments/WavePay.png"
+
+const PAYMENT_PROVIDERS = [
+  {
+    code: "KBZ_PAY",
+    name: "KBZ Pay",
+    detail: "Pay with KBZPay",
+    logo: KpayLogo,
+  },
+  {
+    code: "WAVE_MONEY",
+    name: "Wave Pay",
+    detail: "Pay with Wave Money",
+    logo: WavepayLogo,
+  },
+] as const
+
 type CheckoutPayload = {
   order: CreateOrderPayload
   manualPayment: ManualPaymentPayload
@@ -82,14 +93,19 @@ const getApiErrorMessage = (error: unknown) => {
   return error instanceof Error ? error.message : "Something went wrong."
 }
 
+const fieldInputClass =
+  "h-11 rounded-xl border-border bg-background px-3.5 text-sm shadow-none"
+
 const AddToCart = () => {
   const queryClient = useQueryClient()
   const [subtotal, setSubtotal] = useState(0)
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
+  const [removingId, setRemovingId] = useState<string | null>(null)
   const [pendingManualOrderId, setPendingManualOrderId] = useState<
     string | null
   >(null)
   const paymentImageInputRef = useRef<HTMLInputElement>(null)
+
   const form = useForm({
     defaultValues: {
       shippingName: "",
@@ -137,84 +153,91 @@ const AddToCart = () => {
     return response.data.items
   }
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["addToCart"],
     queryFn: getData,
   })
+
   // clear all data
   const clearCart = async () => {
     try {
       const response = await deleteAddToCart()
       if (response.success) {
-        toast.success("clear all done")
+        toast.success("Cart cleared")
       } else {
-        throw new Error()
+        throw new Error("Could not clear the cart")
       }
     } catch (err) {
-      toast.error("something went wrong")
-      console.log(err)
+      toast.error("Could not clear the cart. Please try again.")
+      console.error(err)
     }
   }
+
   // clear by id
   const clearCartById = async (id: string) => {
     try {
+      setRemovingId(id)
       const response = await deleteAddToCartById(id)
       if (response.success) {
-        toast.success("clear  done")
+        toast.success("Item removed from cart")
       } else {
-        throw new Error()
+        throw new Error("Could not remove the item")
       }
     } catch (err) {
-      toast.error("something went wrong")
-      console.log(err)
+      toast.error("Could not remove the item. Please try again.")
+      console.error(err)
+    } finally {
+      setRemovingId(null)
     }
   }
+
   const updateQty = async (payload: createAddToCartProps) => {
     try {
       const response = await updateQuantity(payload)
-      console.log("response", response)
-      console.log("payload", payload.productId)
-      if (response.success) {
-        console.log("done")
-      } else {
-        throw new Error()
+      if (!response.success) {
+        throw new Error("Could not update quantity")
       }
     } catch (err) {
-      toast.error("something went wrong")
-      console.log(err)
+      toast.error("Could not update the quantity. Please try again.")
+      console.error(err)
     }
   }
-  const {data : paymentQR} = useQuery({
+
+  const { data: paymentQR } = useQuery({
     queryKey: ["payment-qr"],
     queryFn: async () => {
       const response = await getPaymentQRSection()
       return response.data.sections
-    }
+    },
   })
+
   const mutationAll = useMutation({
     mutationFn: clearCart,
     onSuccess: () => {
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: ["addToCart"],
       })
     },
   })
+
   const mutationById = useMutation({
     mutationFn: (id: string) => clearCartById(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: ["addToCart"],
       })
     },
   })
+
   const mutationQty = useMutation({
     mutationFn: (payload: createAddToCartProps) => updateQty(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: ["addToCart"],
       })
     },
   })
+
   const checkoutMutation = useMutation({
     mutationFn: async ({
       order,
@@ -249,7 +272,7 @@ const AddToCart = () => {
         } catch (error) {
           throw new ManualPaymentSubmissionError(
             orderId,
-            `Order  was created, but payment submission failed: ${getApiErrorMessage(error)}`,
+            `Order ${orderId} was created, but payment submission failed: ${getApiErrorMessage(error)}`,
             error
           )
         }
@@ -273,7 +296,7 @@ const AddToCart = () => {
     },
 
     onSuccess: async ({ cartCleared, cartClearError }) => {
-      toast.success(`Order have been successfully!`)
+      toast.success("Order placed successfully")
       if (!cartCleared) {
         toast.error(
           `Order was placed, but the cart could not be cleared: ${cartClearError ?? "Please clear it manually."}`
@@ -303,397 +326,351 @@ const AddToCart = () => {
 
   if (isPending) {
     return (
-      <main
-        className="relative mt-30 min-h-screen px-4 pb-20 md:px-8"
-        aria-label="Loading cart"
-      >
-        <div className="mx-auto max-w-7xl">
-          <Skeleton className="mb-8 h-10 w-56" />
-          <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
-            <div className="space-y-4">
-              {Array.from({ length: 3 }, (_, index) => (
-                <div
-                  key={index}
-                  className="flex gap-4 rounded-2xl border bg-card p-4"
-                >
-                  <Skeleton className="size-28 shrink-0 rounded-xl" />
-                  <div className="flex flex-1 flex-col justify-between py-1">
-                    <Skeleton className="h-6 w-2/3" />
-                    <Skeleton className="h-4 w-1/3" />
-                    <Skeleton className="h-9 w-32" />
+      <section className="wrap pt-6 pb-16" aria-label="Loading cart">
+        <Skeleton className="h-4 w-40 rounded-full" />
+        <Skeleton className="mt-5 h-10 w-52 rounded-xl" />
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="space-y-4">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div
+                key={index}
+                className="flex gap-4 rounded-2xl border border-border bg-card p-4"
+              >
+                <Skeleton className="size-24 shrink-0 rounded-xl sm:size-28" />
+                <div className="flex flex-1 flex-col justify-between py-1">
+                  <div className="space-y-2">
+                    <Skeleton className="h-5 w-2/3 rounded-full" />
+                    <Skeleton className="h-4 w-1/4 rounded-full" />
                   </div>
+                  <Skeleton className="h-10 w-32 rounded-full" />
                 </div>
-              ))}
-            </div>
-            <div className="h-fit space-y-5 rounded-2xl border bg-card p-6">
-              <Skeleton className="h-7 w-1/2" />
-              <Skeleton className="h-5 w-full" />
-              <Skeleton className="h-5 w-full" />
-              <Skeleton className="h-px w-full" />
-              <Skeleton className="h-7 w-full" />
-              <Skeleton className="h-11 w-full rounded-lg" />
-            </div>
+              </div>
+            ))}
+          </div>
+          <div className="h-fit space-y-5 rounded-2xl border border-border bg-card p-6">
+            <Skeleton className="h-7 w-1/2 rounded-lg" />
+            <Skeleton className="h-5 w-full rounded-full" />
+            <Skeleton className="h-5 w-full rounded-full" />
+            <Skeleton className="h-5 w-full rounded-full" />
+            <Skeleton className="h-12 w-full rounded-full" />
           </div>
         </div>
-      </main>
+      </section>
     )
   }
 
+  if (isError) {
+    return (
+      <section className="wrap flex min-h-[55vh] flex-col items-center justify-center gap-4 text-center">
+        <h1 className="font-display text-2xl font-bold tracking-tight">
+          We couldn't load your cart
+        </h1>
+        <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+          Something went wrong while fetching your shopping bag. Please check
+          your connection and try again.
+        </p>
+        <Button onClick={() => void refetch()} className="rounded-full px-5">
+          Try again
+        </Button>
+      </section>
+    )
+  }
+
+  const cartItems: getAddToCartItemsProps[] = data ?? []
+
   return (
-    <section className="relative mt-30 min-h-screen overflow-hidden px-4 pb-20 md:px-8">
-      {/* Background glow */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-20 left-10 h-80 w-80 rounded-full bg-blue-400/20 blur-[120px]" />
-        <div className="absolute top-80 right-0 h-96 w-96 rounded-full bg-violet-400/20 blur-[140px]" />
-        <div className="absolute bottom-10 left-1/3 h-72 w-72 rounded-full bg-cyan-300/15 blur-[120px]" />
-      </div>
+    <section className="wrap pt-6 pb-10 sm:pt-8">
+      <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link to="/" className="transition-colors hover:text-primary">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li className="font-medium text-foreground">Cart</li>
+        </ol>
+      </nav>
 
-      <div className="mx-auto max-w-7xl">
-        {/* Empty cart */}
-        {data && data.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="mx-auto max-w-3xl pt-10"
-          >
-            <Card className="rounded-3xl border border-white/50 bg-white/30 py-12 text-center shadow-xl shadow-black/5 backdrop-blur-2xl dark:border-white/10 dark:bg-white/5">
-              <CardContent className="flex flex-col items-center gap-6 px-6">
-                <motion.div
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="flex h-24 w-24 items-center justify-center rounded-full border border-white/50 bg-white/40 text-primary shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/10"
-                >
-                  <ShoppingBag className="h-11 w-11" />
-                </motion.div>
+      {cartItems.length === 0 ? (
+        <div className="surface-card mx-auto mt-10 flex max-w-2xl flex-col items-center gap-5 px-6 py-16 text-center sm:py-20">
+          <span className="flex size-20 items-center justify-center rounded-full bg-primary/8 text-primary">
+            <ShoppingBag className="size-9" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="eyebrow">Shopping bag</p>
+            <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Your cart is empty
+            </h1>
+            <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+              Looks like you haven't added anything yet. Explore the catalogue
+              and find something you love.
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button
+              render={<Link to="/products" />}
+              nativeButton={false}
+              className="h-12 rounded-full px-6 text-[15px]"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Continue shopping
+            </Button>
+            <Link
+              to="/products?hasDiscount=true"
+              className="inline-flex h-12 items-center rounded-full border border-border bg-card px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              Browse deals
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Heading */}
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow">Shopping bag</p>
+              <h1 className="mt-2 text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] sm:text-4xl">
+                Your cart
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {cartItems.length} {cartItems.length === 1 ? "item" : "items"}{" "}
+                in your cart
+              </p>
+            </div>
 
-                <div className="space-y-3">
-                  <h1 className="text-3xl font-bold tracking-tight">
-                    Your cart is empty
-                  </h1>
-                  <p className="text-muted-foreground">
-                    Looks like you haven't added anything to your cart yet.
-                  </p>
+            <Button
+              type="button"
+              onClick={() => mutationAll.mutate()}
+              variant="ghost"
+              className="rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              disabled={mutationAll.isPending}
+            >
+              {mutationAll.isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Trash2 className="size-4" aria-hidden="true" />
+              )}
+              Clear cart
+            </Button>
+          </div>
+
+          <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+            {/* Cart items */}
+            <div className="space-y-3">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {cartItems.map((item) => {
+                  const lineTotal = item.currentUnitPrice * item.quantity
+                  const isUpdating =
+                    mutationQty.isPending || mutationById.isPending
+
+                  return (
+                    <motion.article
+                      key={item.productId}
+                      layout
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{
+                        opacity: 0,
+                        x: 40,
+                        transition: { duration: 0.2 },
+                      }}
+                      transition={{ duration: 0.3, layout: { duration: 0.25 } }}
+                      className="group relative rounded-2xl border border-border bg-card p-3.5 transition-colors hover:border-border sm:p-4"
+                    >
+                      <div className="flex gap-4">
+                        <Link
+                          to={`/products/${item.productId}`}
+                          className="block size-24 shrink-0 overflow-hidden rounded-xl bg-mist sm:size-28"
+                          aria-label={item.name}
+                        >
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        </Link>
+
+                        <div className="flex min-w-0 flex-1 flex-col">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <Link
+                                to={`/products/${item.productId}`}
+                                className="line-clamp-2 text-[15px] leading-snug font-semibold text-foreground transition-colors hover:text-primary sm:text-base"
+                              >
+                                {item.name}
+                              </Link>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {formatPrice(item.currentUnitPrice)} each
+                              </p>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                mutationById.mutate(item.productId)
+                              }
+                              disabled={isUpdating}
+                              aria-label={`Remove ${item.name} from cart`}
+                              title="Remove item"
+                              className="-mt-1 -mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
+                            >
+                              {removingId === item.productId ? (
+                                <Loader2
+                                  className="size-4 animate-spin"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Trash2 className="size-4" aria-hidden="true" />
+                              )}
+                            </button>
+                          </div>
+
+                          <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
+                            {/* Quantity */}
+                            <div className="flex h-10 items-center rounded-full border border-border bg-background p-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  mutationQty.mutate({
+                                    productId: item.productId,
+                                    quantity: item.quantity - 1,
+                                  })
+                                }
+                                disabled={isUpdating || item.quantity <= 1}
+                                aria-label={`Decrease quantity for ${item.name}`}
+                                className="inline-flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-35"
+                              >
+                                <Minus className="size-3.5" aria-hidden="true" />
+                              </button>
+                              <span
+                                aria-live="polite"
+                                className="w-8 text-center text-sm font-bold tabular-nums"
+                              >
+                                {item.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  mutationQty.mutate({
+                                    productId: item.productId,
+                                    quantity: item.quantity + 1,
+                                  })
+                                }
+                                disabled={isUpdating}
+                                aria-label={`Increase quantity for ${item.name}`}
+                                className="inline-flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-35"
+                              >
+                                <Plus className="size-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+
+                            <p className="text-base font-bold tracking-tight text-ink sm:text-lg">
+                              {formatPrice(lineTotal)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.article>
+                  )
+                })}
+              </AnimatePresence>
+
+              <Link
+                to="/products"
+                className="group inline-flex items-center gap-2 px-1 pt-2 text-sm font-semibold text-primary"
+              >
+                <ArrowLeft
+                  className="size-4 transition-transform group-hover:-translate-x-0.5"
+                  aria-hidden="true"
+                />
+                Continue shopping
+              </Link>
+            </div>
+
+            {/* Order summary */}
+            <aside aria-label="Order summary" className="lg:sticky lg:top-24">
+              <div className="surface-card overflow-hidden">
+                <div className="flex items-center gap-3 border-b border-border px-5 py-4">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary">
+                    <ShoppingBag className="size-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-lg font-bold tracking-tight">
+                      Order summary
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Everything in your shopping bag
+                    </p>
+                  </div>
                 </div>
 
-                <Link to="/products">
-                  <Button size="lg" className="gap-2 rounded-full">
-                    <ArrowLeft className="h-4 w-4" />
-                    Continue shopping
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ) : (
-          <>
-            {/* Page heading */}
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="mb-8 flex items-end justify-between gap-4"
-            >
-              <div>
-                <p className="mb-2 text-sm font-medium tracking-[0.2em] text-primary uppercase">
-                  Shopping bag
-                </p>
-                <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
-                  Your cart
-                </h1>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {data && data.length}{" "}
-                  {data && data.length === 1 ? "item" : "items"} in your cart
-                </p>
-              </div>
-
-              <Button
-                type="button"
-                onClick={() => mutationAll.mutate()}
-                variant="destructive"
-                className="gap-2 rounded-full"
-                disabled={mutationAll.isPending}
-              >
-                <ShoppingCart className="h-4 w-4" />
-                <span className="hidden sm:inline">Clear cart</span>
-              </Button>
-            </motion.div>
-
-            <div className="grid items-start gap-8 lg:grid-cols-[2fr_1fr]">
-              {/* Cart items */}
-              <motion.div
-                initial={{ opacity: 0, x: -40 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="space-y-5"
-              >
-                <AnimatePresence mode="popLayout">
-                  {data &&
-                    data.map((item, index) => (
-                      <motion.div
-                        key={item.productId}
-                        layout
-                        initial={{ opacity: 0, y: 25, scale: 0.96 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{
-                          opacity: 0,
-                          x: 60,
-                          scale: 0.9,
-                          transition: { duration: 0.25 },
-                        }}
-                        transition={{
-                          duration: 0.45,
-                          delay: index * 0.06,
-                          layout: { duration: 0.3 },
-                        }}
-                      >
-                        <Card className="group relative overflow-hidden rounded-3xl border border-white/50 bg-white/30 shadow-lg shadow-black/5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl dark:border-white/10 dark:bg-white/5">
-                          {/* Subtle card highlight */}
-                          <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/20 via-transparent to-primary/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-                          <Button
-                            type="button"
-                            onClick={() => mutationById.mutate(item.productId)}
-                            disabled={mutationById.isPending}
-                            variant="destructive"
-                            size="icon"
-                            aria-label={`Remove ${item.name} from cart`}
-                            className="absolute top-3 right-3 z-10 h-9 w-9 rounded-full shadow-lg transition-transform duration-300 hover:scale-110"
-                          >
-                            <Trash className="h-4 w-4" />
-                          </Button>
-
-                          <CardContent className="relative flex flex-col gap-5 p-4 sm:p-5 md:flex-row">
-                            {/* Product image */}
-                            <Link
-                              to={`/products/${item.productId}`}
-                              className="block shrink-0 overflow-hidden rounded-2xl border border-white/30 bg-white/20 md:w-40 dark:border-white/10"
-                            >
-                              <motion.img
-                                whileHover={{ scale: 1.08 }}
-                                transition={{ duration: 0.4 }}
-                                src={item.imageUrl}
-                                alt={item.name}
-                                className="h-40 w-full object-cover md:h-36 md:w-40"
-                              />
-                            </Link>
-
-                            {/* Product details */}
-                            <div className="flex w-full flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                              <div className="min-w-0 flex-1">
-                                {item.slug && (
-                                  <span className="mb-2 inline-flex rounded-full border border-primary/10 bg-primary/10 px-3 py-1 text-[10px] font-semibold tracking-[0.15em] text-primary uppercase">
-                                    {item.slug}
-                                  </span>
-                                )}
-
-                                <Link
-                                  to={`/products/${item.productId}`}
-                                  className="block"
-                                >
-                                  <h2 className="line-clamp-2 text-lg font-semibold tracking-tight transition-colors hover:text-primary sm:text-xl">
-                                    {item.name}
-                                  </h2>
-                                </Link>
-
-                                {item.slug && (
-                                  <p className="mt-1 text-sm text-muted-foreground">
-                                    {item.slug}
-                                  </p>
-                                )}
-
-                                <div className="mt-4 flex items-center gap-3">
-                                  <motion.span
-                                    key={item.currentUnitPrice * item.quantity}
-                                    initial={{ scale: 1.15, opacity: 0.5 }}
-                                    animate={{ scale: 1, opacity: 1 }}
-                                    className="text-lg font-bold text-foreground"
-                                  >
-                                    {(
-                                      item.currentUnitPrice * item.quantity
-                                    ).toLocaleString()}{" "}
-                                    Ks
-                                  </motion.span>
-
-                                  {item.currentUnitPrice !== undefined &&
-                                    item.currentUnitPrice >
-                                      item.currentUnitPrice && (
-                                      <span className="text-sm text-muted-foreground line-through">
-                                        {(
-                                          item.currentUnitPrice * item.quantity
-                                        ).toLocaleString()}{" "}
-                                        Ks
-                                      </span>
-                                    )}
-                                </div>
-                              </div>
-
-                              {/* Quantity controls */}
-                              <div className="flex items-center justify-between gap-4 md:flex-col md:items-end">
-                                <div className="flex items-center gap-2 rounded-full border border-white/50 bg-white/30 p-1 shadow-inner backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
-                                  <motion.button
-                                    whileTap={{ scale: 0.85 }}
-                                    type="button"
-                                    onClick={() =>
-                                      mutationQty.mutate({
-                                        productId: item.productId,
-                                        quantity: item.quantity - 1,
-                                      })
-                                    }
-                                    disabled={
-                                      mutationQty.isPending || item.quantity < 1
-                                    }
-                                    aria-label={`Decrease quantity for ${item.name}`}
-                                    className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-white/60 dark:hover:bg-white/10 ${mutationQty.isPending || item.quantity <= 1 ? "pointer-events-none cursor-not-allowed"  : ""}`}
-                                  >
-                                    <Minus className={`h-4 w-4`} />
-                                  </motion.button>
-
-                                  <AnimatePresence mode="popLayout">
-                                    <motion.span
-                                      key={item.quantity}
-                                      initial={{
-                                        opacity: 0,
-                                        y: -8,
-                                        scale: 0.8,
-                                      }}
-                                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                                      exit={{ opacity: 0, y: 8, scale: 0.8 }}
-                                      className="min-w-8 text-center text-sm font-semibold"
-                                    >
-                                      {item.quantity}
-                                    </motion.span>
-                                  </AnimatePresence>
-
-                                  <motion.button
-                                    whileTap={{ scale: 0.85 }}
-                                    type="button"
-                                    onClick={() =>
-                                      mutationQty.mutate({
-                                        productId: item.productId,
-                                        quantity: item.quantity + 1,
-                                      })
-                                    }
-                                    disabled={mutationQty.isPending}
-                                    aria-label={`Increase quantity for ${item.name}`}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-white/60 dark:hover:bg-white/10"
-                                  >
-                                    <Plus className="h-4 w-4" />
-                                  </motion.button>
-                                </div>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </motion.div>
-                    ))}
-                </AnimatePresence>
-              </motion.div>
-
-              {/* Order summary */}
-              <motion.aside
-                initial={{ opacity: 0, x: 40 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="lg:sticky lg:top-28"
-              >
-                <Card className="overflow-hidden rounded-3xl border border-white/50 bg-white/30 shadow-xl shadow-black/5 backdrop-blur-2xl dark:border-white/10 dark:bg-white/5">
-                  <CardHeader className="border-b border-white/30 pb-5 dark:border-white/10">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                        <ShoppingBag className="h-5 w-5" />
-                      </div>
-
-                      <div>
-                        <CardTitle className="text-2xl">
-                          Order summary
-                        </CardTitle>
-                        <CardDescription>
-                          Everything in your shopping bag.
-                        </CardDescription>
-                      </div>
+                <div className="space-y-4 p-5">
+                  <dl className="space-y-3 text-sm">
+                    <div className="flex items-center justify-between text-muted-foreground">
+                      <dt>Subtotal</dt>
+                      <dd className="font-medium text-foreground">
+                        {formatPrice(subtotal)}
+                      </dd>
                     </div>
-                  </CardHeader>
-
-                  <CardContent className="space-y-5 p-5">
-                    <div className="space-y-3 text-sm">
-                      <div className="flex items-center justify-between text-muted-foreground">
-                        <span>Subtotal</span>
-                        <motion.span
-                          key={1}
-                          initial={{ opacity: 0, y: -5 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="font-medium text-foreground"
-                        >
-                          {subtotal.toLocaleString()} KsKs
-                        </motion.span>
-                      </div>
-
-                      <div className="flex items-center justify-between text-muted-foreground">
-                        <span>Delivery</span>
-                        <span className="font-medium text-emerald-500">
-                          Free
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between text-muted-foreground">
-                        <span>Tax</span>
-                        <span className="font-medium text-foreground">
-                          Included
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-between text-muted-foreground">
+                      <dt>Delivery</dt>
+                      <dd className="font-medium text-success">Free</dd>
                     </div>
+                    <div className="flex items-center justify-between text-muted-foreground">
+                      <dt>Tax</dt>
+                      <dd className="font-medium text-foreground">Included</dd>
+                    </div>
+                  </dl>
 
-                    <div className="border-t border-white/40 pt-4 dark:border-white/10">
-                      <div className="flex items-center justify-between text-base font-semibold">
-                        <span>Total</span>
-                        <motion.span
-                          key={`total-${subtotal}`}
-                          initial={{ scale: 1.08, opacity: 0.5 }}
-                          animate={{ scale: 1, opacity: 1 }}
+                  <div className="flex items-baseline justify-between border-t border-border pt-4">
+                    <span className="text-base font-semibold">Total</span>
+                    <span className="font-display text-xl font-extrabold tracking-tight">
+                      {formatPrice(subtotal)}
+                    </span>
+                  </div>
+
+                  <Dialog
+                    open={isCheckoutOpen}
+                    onOpenChange={setIsCheckoutOpen}
+                  >
+                    <DialogTrigger
+                      render={
+                        <Button
+                          size="lg"
+                          className="h-12 w-full rounded-full text-[15px] font-semibold shadow-sm shadow-primary/20"
                         >
-                          {subtotal.toLocaleString()} Ks
-                        </motion.span>
-                      </div>
+                          Proceed to checkout
+                        </Button>
+                      }
+                    />
 
-                      <Dialog
-                        open={isCheckoutOpen}
-                        onOpenChange={setIsCheckoutOpen}
-                      >
-                        <DialogTrigger
-                          render={
-                            <Button
-                              size="lg"
-                              className="mt-5 w-full  shadow-lg shadow-primary/20 transition-all hover:shadow-primary/40"
-                            >
-                              Proceed to checkout
-                            </Button>
-                          }
-                        />
+                    <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto rounded-3xl border-border bg-card p-0 shadow-2xl sm:max-w-2xl">
+                      <DialogHeader className="border-b border-border px-6 py-5">
+                        <DialogTitle className="font-display text-2xl font-bold tracking-tight">
+                          Checkout
+                        </DialogTitle>
+                        <DialogDescription>
+                          Complete your details and confirm your payment to
+                          place the order.
+                        </DialogDescription>
+                      </DialogHeader>
 
-                        <DialogContent className="max-h-[90dvh] overflow-y-auto scrollbar-none rounded-3xl border border-white/40 bg-background/80 shadow-2xl backdrop-blur-2xl sm:max-w-2xl dark:border-white/10">
-                          <DialogHeader>
-                            <DialogTitle className="text-2xl font-bold">
-                              Checkout
-                            </DialogTitle>
-                            <DialogDescription>
-                              Complete your details to place your order.
-                            </DialogDescription>
-                          </DialogHeader>
+                      <form onSubmit={handleCheckout} className="px-6 py-5">
+                        <div className="space-y-5">
+                          {pendingManualOrderId && (
+                            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
+                              Order {pendingManualOrderId} already exists.
+                              Submitting again will retry its payment, not
+                              create another order.
+                            </p>
+                          )}
 
-                          <form onSubmit={handleCheckout}>
-                            <div className="space-y-4 py-4">
-                              {pendingManualOrderId && (
-                                <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
-                                  Order {pendingManualOrderId} already exists.
-                                  Submitting again will retry its payment, not
-                                  create another order.
-                                </p>
-                              )}
+                          <div>
+                            <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                              Delivery details
+                            </p>
+                            <div className="space-y-4">
                               <div className="grid gap-4 sm:grid-cols-2">
                                 <form.Field name="shippingName">
                                   {(field) => (
@@ -713,6 +690,7 @@ const AddToCart = () => {
                                         aria-invalid={
                                           field.state.meta.errors.length > 0
                                         }
+                                        className={fieldInputClass}
                                       />
                                       <FieldError
                                         errors={field.state.meta.errors}
@@ -740,6 +718,7 @@ const AddToCart = () => {
                                         aria-invalid={
                                           field.state.meta.errors.length > 0
                                         }
+                                        className={fieldInputClass}
                                       />
                                       <FieldError
                                         errors={field.state.meta.errors}
@@ -767,7 +746,7 @@ const AddToCart = () => {
                                       aria-invalid={
                                         field.state.meta.errors.length > 0
                                       }
-                                      className="min-h-24 resize-none rounded-xl border-white/40 bg-white/30 backdrop-blur-xl dark:border-white/10 dark:bg-white/5"
+                                      className="min-h-24 resize-none rounded-xl border-border bg-background"
                                     />
                                     <FieldError
                                       errors={field.state.meta.errors}
@@ -781,7 +760,7 @@ const AddToCart = () => {
                                   <Field>
                                     <FieldLabel htmlFor={field.name}>
                                       Order note{" "}
-                                      <span className="text-muted-foreground">
+                                      <span className="font-normal text-muted-foreground">
                                         (optional)
                                       </span>
                                     </FieldLabel>
@@ -797,7 +776,7 @@ const AddToCart = () => {
                                       aria-invalid={
                                         field.state.meta.errors.length > 0
                                       }
-                                      className="min-h-20 resize-none rounded-xl border-white/40 bg-white/30 backdrop-blur-xl dark:border-white/10 dark:bg-white/5"
+                                      className="min-h-20 resize-none rounded-xl border-border bg-background"
                                     />
                                     <FieldError
                                       errors={field.state.meta.errors}
@@ -805,124 +784,131 @@ const AddToCart = () => {
                                   </Field>
                                 )}
                               </form.Field>
+                            </div>
+                          </div>
 
-                              <div className="space-y-2">
-                                <span className="text-sm font-medium">
-                                  Choose how to pay
-                                </span>
-                                <form.Field name="providerCode">
-                                  {(field) => (
-                                    <div
-                                      className="grid gap-3 sm:grid-cols-2"
-                                      role="group"
-                                      aria-label="Payment provider"
-                                    >
-                                      {(
-                                      
-                                        [
-    {
-      code: "KBZ_PAY",
-      name: "KBZ Pay",
-      detail: "Pay with KBZPay",
-      logo: KpayLogo,
-    },
-    {
-      code: "WAVE_MONEY",
-      name: "Wave Pay",
-      detail: "Pay with Wave Money",
-      logo: WavepayLogo,
-    },
-  ] as const
-                                      ).map((provider) => {
-                                        const selected =
-                                          field.state.value === provider.code
-                                        return (
-                                          <button
-                                            key={provider.code}
-                                            type="button"
-                                            aria-pressed={selected}
-                                            onClick={() =>
-                                              field.handleChange(provider.code)
-                                            }
-                                            className={`relative flex items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
+                          {/* Payment */}
+                          <div className="border-t border-border pt-5">
+                            <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                              Payment method
+                            </p>
+
+                            <form.Field name="providerCode">
+                              {(field) => (
+                                <div
+                                  role="group"
+                                  aria-label="Payment provider"
+                                >
+                                  <div className="grid gap-3 sm:grid-cols-2">
+                                    {PAYMENT_PROVIDERS.map((provider) => {
+                                      const selected =
+                                        field.state.value === provider.code
+                                      return (
+                                        <button
+                                          key={provider.code}
+                                          type="button"
+                                          aria-pressed={selected}
+                                          onClick={() =>
+                                            field.handleChange(provider.code)
+                                          }
+                                          className={cn(
+                                            "flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200",
+                                            selected
+                                              ? "border-primary bg-primary/5 ring-2 ring-primary/15"
+                                              : "border-border bg-background hover:border-primary/40"
+                                          )}
+                                        >
+                                          <img
+                                            src={provider.logo}
+                                            alt={`${provider.name} logo`}
+                                            className="size-11 shrink-0 rounded-xl bg-white object-contain p-1"
+                                          />
+                                          <span className="min-w-0 flex-1">
+                                            <span className="block text-sm font-semibold">
+                                              {provider.name}
+                                            </span>
+                                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                                              {provider.detail}
+                                            </span>
+                                          </span>
+                                          <span
+                                            className={cn(
+                                              "flex size-5 shrink-0 items-center justify-center rounded-full border",
                                               selected
-                                                ? "border-primary bg-primary/5 shadow-md ring-2 ring-primary/20"
-                                                : "border-border bg-card/60 hover:border-primary/40"
-                                            }`}
+                                                ? "border-primary bg-primary text-primary-foreground"
+                                                : "border-muted-foreground/30"
+                                            )}
                                           >
-                                           
-                                            <img
-        src={provider.logo}
-        alt={`${provider.name} logo`}
-        className="h-12 w-12 rounded-xl object-contain"
-      />
-                                            <span className="min-w-0 flex-1">
-                                              <span className="block font-semibold">
-                                                {provider.name}
-                                              </span>
-                                              <span className="mt-0.5 block text-xs text-muted-foreground">
-                                                {provider.detail}
-                                              </span>
-                                            </span>
-                                            <span
-                                              className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                                                selected
-                                                  ? "border-primary bg-primary text-primary-foreground"
-                                                  : "border-muted-foreground/30"
-                                              }`}
-                                            >
-                                              {selected && (
-                                                <Check className="h-3 w-3" />
-                                              )}
-                                            </span>
-                                          </button>
-                                        )
-                                      })}
-                                      <FieldError
-                                        errors={field.state.meta.errors}
-                                      />
-                                    </div>
-                                  )}
-                                </form.Field>
-                              </div>
-
-                              <form.Subscribe
-                                selector={(state) => state.values.providerCode}
-                              >
-                                {(selectedProvider) => (
-                                  <div className="grid gap-4 rounded-2xl border border-primary/10 bg-linear-to-br from-primary/5 via-background to-violet-500/5 p-4 sm:grid-cols-[180px_1fr] sm:items-center">
-                                    {
-                                      paymentQR && paymentQR.length > 0 && (
-                                        <div className="relative mx-auto w-full max-w-44 overflow-hidden rounded-xl border bg-white p-2 shadow-sm">
-                                      <img
-                                                            src={selectedProvider === "KBZ_PAY" ? paymentQR[0].imageUrl : paymentQR[1].imageUrl}
-
-                                        
-                                        alt={`${selectedProvider === "KBZ_PAY" ? "KBZ Pay" : "Wave Pay"} demo QR code, not for payment`}
-                                        className="h-auto w-full"
-                                      />
-                                      
-                                    </div>
+                                            {selected && (
+                                              <Check
+                                                className="size-3"
+                                                aria-hidden="true"
+                                              />
+                                            )}
+                                          </span>
+                                        </button>
                                       )
-                                    }
-                                    <div className="space-y-2">
-                                      <div className="flex items-center gap-2 font-semibold">
-                                        <QrCode className="h-4 w-4 text-primary" />
-                                        Scan to pay with{" "}
-                                        {selectedProvider === "KBZ_PAY"
-                                          ? "KBZ Pay"
-                                          : "Wave Pay"}
+                                    })}
+                                  </div>
+                                  <FieldError
+                                    errors={field.state.meta.errors}
+                                  />
+                                </div>
+                              )}
+                            </form.Field>
+
+                            <form.Subscribe
+                              selector={(state) => state.values.providerCode}
+                            >
+                              {(selectedProvider) => {
+                                const providerName =
+                                  selectedProvider === "KBZ_PAY"
+                                    ? "KBZ Pay"
+                                    : "Wave Pay"
+                                const qrImage =
+                                  selectedProvider === "KBZ_PAY"
+                                    ? paymentQR?.[0]?.imageUrl
+                                    : paymentQR?.[1]?.imageUrl
+
+                                return (
+                                  <div className="mt-4 grid gap-4 rounded-2xl border border-border bg-background p-4 sm:grid-cols-[150px_1fr] sm:items-center">
+                                    {qrImage ? (
+                                      <div className="mx-auto w-full max-w-40 overflow-hidden rounded-xl border border-border bg-white p-2 shadow-sm">
+                                        <img
+                                          src={qrImage}
+                                          alt={`${providerName} payment QR code`}
+                                          className="h-auto w-full"
+                                        />
                                       </div>
-                                      <p className="text-sm text-muted-foreground">
+                                    ) : (
+                                      <div className="mx-auto flex aspect-square w-full max-w-36 items-center justify-center rounded-xl border border-dashed border-border bg-card text-muted-foreground">
+                                        <QrCode
+                                          className="size-10"
+                                          aria-hidden="true"
+                                        />
+                                      </div>
+                                    )}
+
+                                    <div className="space-y-1.5">
+                                      <p className="flex items-center gap-2 text-sm font-semibold">
+                                        <QrCode
+                                          className="size-4 text-primary"
+                                          aria-hidden="true"
+                                        />
+                                        Scan to pay with {providerName}
+                                      </p>
+                                      <p className="text-sm leading-relaxed text-muted-foreground">
                                         Scan the QR, then enter the transaction
                                         reference and upload your payment
                                         screenshot below.
                                       </p>
                                     </div>
                                   </div>
-                                )}
-                              </form.Subscribe>
+                                )
+                              }}
+                            </form.Subscribe>
 
+                            <div className="mt-4 space-y-4">
                               <form.Field name="transactionReference">
                                 {(field) => (
                                   <Field>
@@ -942,6 +928,7 @@ const AddToCart = () => {
                                       aria-invalid={
                                         field.state.meta.errors.length > 0
                                       }
+                                      className={fieldInputClass}
                                     />
                                     <FieldError
                                       errors={field.state.meta.errors}
@@ -956,6 +943,20 @@ const AddToCart = () => {
                                     <FieldLabel htmlFor={field.name}>
                                       Payment screenshot
                                     </FieldLabel>
+                                    <label
+                                      htmlFor={field.name}
+                                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border bg-background px-4 py-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                                    >
+                                      <Upload
+                                        className="size-4 shrink-0 text-primary"
+                                        aria-hidden="true"
+                                      />
+                                      <span className="truncate">
+                                        {field.state.value instanceof File
+                                          ? field.state.value.name
+                                          : "Choose an image of your payment receipt"}
+                                      </span>
+                                    </label>
                                     <Input
                                       ref={paymentImageInputRef}
                                       id={field.name}
@@ -971,7 +972,7 @@ const AddToCart = () => {
                                       aria-invalid={
                                         field.state.meta.errors.length > 0
                                       }
-                                      className="h-auto rounded-xl border-white/40 bg-white/30 py-2 pl-3 backdrop-blur-xl file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1 file:text-sm file:font-medium file:text-primary dark:border-white/10 dark:bg-white/5"
+                                      className="sr-only h-px w-px opacity-0"
                                     />
                                     <FieldError
                                       errors={field.state.meta.errors}
@@ -980,47 +981,74 @@ const AddToCart = () => {
                                 )}
                               </form.Field>
                             </div>
+                          </div>
+                        </div>
 
-                            <DialogFooter className="gap-2">
-                              <DialogClose render={<Button
-                                  type="button"
-                                  variant="outline"
-                                >
-                                  Cancel
-                                </Button>}/>
-
-                              <Button
-                                type="submit"
-                                disabled={checkoutMutation.isPending}
-                                className="gap-2 "
-                              >
-                                <ShieldCheck className="h-4 w-4" />
-                                {checkoutMutation.isPending
-                                  ? "Submitting..."
-                                  : "Confirm order"}
+                        <DialogFooter className="mt-6 gap-2 border-t border-border pt-5 sm:justify-end">
+                          <DialogClose
+                            render={
+                              <Button type="button" variant="outline">
+                                Cancel
                               </Button>
-                            </DialogFooter>
-                          </form>
-                        </DialogContent>
-                      </Dialog>
+                            }
+                          />
 
-                      <Link to="/products" className="block">
-                        <Button
-                          variant="secondary"
-                          className="mt-3 w-full gap-2"
-                        >
-                          <ArrowLeft className="h-4 w-4" />
-                          Continue shopping
-                        </Button>
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.aside>
-            </div>
-          </>
-        )}
-      </div>
+                          <Button
+                            type="submit"
+                            disabled={checkoutMutation.isPending}
+                            className="min-w-36 rounded-full px-5"
+                          >
+                            {checkoutMutation.isPending ? (
+                              <Loader2
+                                className="size-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <ShieldCheck
+                                className="size-4"
+                                aria-hidden="true"
+                              />
+                            )}
+                            {checkoutMutation.isPending
+                              ? "Submitting..."
+                              : "Confirm order"}
+                          </Button>
+                        </DialogFooter>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+
+                  <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
+                    <ShieldCheck
+                      className="mt-0.5 size-4 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    Secure checkout. Pay by KBZPay or WavePay and upload your
+                    payment receipt.
+                  </p>
+
+                  <div className="flex items-center justify-center gap-2 border-t border-border pt-4">
+                    <span className="flex h-8 items-center rounded-lg border border-border bg-white px-2">
+                      <img
+                        src={KpayLogo}
+                        alt="KBZPay"
+                        className="h-5 w-auto object-contain"
+                      />
+                    </span>
+                    <span className="flex h-8 items-center rounded-lg border border-border bg-white px-2">
+                      <img
+                        src={WavepayLogo}
+                        alt="WavePay"
+                        className="h-5 w-auto object-contain"
+                      />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </>
+      )}
     </section>
   )
 }

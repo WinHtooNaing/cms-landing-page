@@ -26,7 +26,7 @@ const Contactpage = () => {
 
   if (isPending) {
     return (
-      <main className="min-h-screen px-4 pt-28 sm:px-6 lg:px-10">
+      <main className="min-h-[60vh] px-4 pt-10 sm:px-6 sm:pt-12 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <section className="mb-12 flex flex-col items-center gap-4">
             <Skeleton className="h-10 w-56 rounded-full" />
@@ -71,7 +71,7 @@ const Contactpage = () => {
   ]
 
   return (
-    <main className="min-h-screen bg-background px-4 pt-28 text-foreground sm:px-6 lg:px-10">
+    <main className="min-h-[70vh] bg-background px-4 pt-10 text-foreground sm:px-6 sm:pt-12 lg:px-10">
       <div className="pointer-events-none absolute top-20 left-20 z-0 h-80 w-80 rounded-full bg-primary/30 blur-[120px] sm:top-50 sm:left-100 sm:h-100 sm:w-150" />
 
       <div className="mx-auto max-w-7xl">
@@ -94,8 +94,7 @@ const Contactpage = () => {
 
           <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
             Have a question about our products or need help with an order? Our
-            team at Tech Haven is here to help you find the right technology for
-            your needs.
+            team is here to help you find the right technology for your needs.
           </p>
         </motion.div>
 
@@ -146,7 +145,7 @@ const Contactpage = () => {
               <div className="mt-10 border-t border-border pt-6">
                 <p className="text-sm leading-6 text-muted-foreground">
                   Your satisfaction matters to us. Let us know how we can make
-                  your Tech Haven experience better.
+                  your experience better.
                 </p>
               </div>
             </motion.div>

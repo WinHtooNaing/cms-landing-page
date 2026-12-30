@@ -1,14 +1,23 @@
 export type Product = {
   id: string
+  slug?: string
+  sku?: string
   category: {
     id: string
     name: string
+    slug?: string
   }
+  brand?: {
+    id: string
+    name: string
+    slug?: string
+    imageUrl?: string
+  } | null
   name: string
   description: string
   price: number
-  originalPrice: number
-  discountPercentage: number
+  originalPrice: number | null
+  discountPercentage: number | null
   stock: {
     availableQuantity: number
     inStock: boolean

@@ -1,10 +1,10 @@
 
-name: TechHeaven CI/CD
+name: Intern CI/CD
 
 on:
   push:
     branches:
-      - whn
+      - main
 
   workflow_dispatch:
 
