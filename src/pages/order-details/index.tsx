@@ -73,7 +73,7 @@ const StatusBadge = ({ status }: { status: string }) => (
 )
 
 const OrderDetailsSkeleton = () => (
-  <main className="relative mt-20 min-h-screen px-4 py-8 sm:px-6 lg:px-10">
+  <main className="relative min-h-[70vh] px-4 py-8 sm:px-6 lg:px-10">
     <div className="mx-auto max-w-6xl space-y-6">
       <Skeleton className="h-8 w-36" />
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -118,7 +118,7 @@ const OrderDetailsPage = () => {
 
   if (orderQuery.isError || !orderQuery.data) {
     return (
-      <main className="mt-20 flex min-h-[60vh] items-center justify-center px-4">
+      <main className="flex min-h-[60vh] items-center justify-center px-4">
         <Card className="w-full max-w-lg">
           <CardHeader className="items-center text-center">
             <CircleAlert className="size-10 text-destructive" />
@@ -160,7 +160,7 @@ const OrderDetailsPage = () => {
     paymentAttempts.length > 0 &&
     paymentAttempts.every((attempt) => attempt.status === "REJECTED")
   return (
-    <main className="relative mt-20 min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:px-10">
+    <main className="relative min-h-[70vh] overflow-hidden px-4 py-8 sm:px-6 lg:px-10">
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-20 left-[8%] size-80 rounded-full bg-primary/15 blur-[120px]" />
         <div className="absolute top-1/3 right-0 size-96 rounded-full bg-primary/15 blur-[140px]" />

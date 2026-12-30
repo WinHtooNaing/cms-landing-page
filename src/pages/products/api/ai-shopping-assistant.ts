@@ -30,6 +30,9 @@ type AssistantResponseCacheEntry = {
 const ASSISTANT_CACHE_KEY = "ai-shopping-assistant-cache-v1"
 const ASSISTANT_CACHE_TTL_MS = 5 * 60 * 1000
 const ASSISTANT_CACHE_MAX_ENTRIES = 20
+const assistantApiBaseUrl =
+  import.meta.env.VITE_AI_ASSISTANT_API_URL?.replace(/\/+$/, "") ||
+  "http://localhost:3001"
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null
@@ -241,7 +244,7 @@ export const askShoppingAssistant = async (
     }
   }
 
-  const response = await fetch("/api/ai-shopping-assistant", {
+  const response = await fetch(`${assistantApiBaseUrl}/api/ai-shopping-assistant`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
